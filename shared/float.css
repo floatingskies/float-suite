@@ -4,99 +4,7 @@
    Loaded via <link rel="stylesheet" href="shared/float.css">.
    ========================================================================= */
 
-/* ----- Design tokens -------------------------------------------------- */
-:root{
-  /* Surfaces */
-  --c-bg:#F4F4F7;
-  --c-surface:#ffffff;
-  --c-surface2:#FAFAFC;
-  --c-panel:#ECECF1;
-  --c-text:#15151A;
-  --c-border:#15151A;
-  --c-muted:#5C5C6B;
-
-  /* Brand accents */
-  --c-primary:#5B5BD6;
-  --c-pink:#F272B6;
-  --c-blue:#2F6FED;
-  --c-accent:#00B8D9;
-  --c-green:#10B981;
-  --c-orange:#F97316;
-  --c-red:#E03131;
-  --c-purple:#7C3AED;
-  --c-yellow:#FACC15;
-
-  /* Status colors */
-  --c-success:#10B981;
-  --c-danger:#E03131;
-  --c-warn:#F97316;
-  --c-info:#00B8D9;
-
-  /* Lines & shadows */
-  --bw:3px;
-  --bw-sm:2px;
-  --shadow:6px 6px 0 #000;
-  --shadow-sm:4px 4px 0 #000;
-  --shadow-lg:8px 8px 0 #000;
-  --shadow-hover:9px 9px 0 #000;
-  --shadow-active:2px 2px 0 #000;
-
-  /* Typography */
-  --font-head:'Archivo Black',sans-serif;
-  --font-ui:'Space Mono',monospace;
-  --font-body:'Helvetica Neue',Helvetica,Arial,sans-serif;
-
-  /* Layout (apps override per page) */
-  --header-h:52px;
-  --menu-h:32px;
-  --sidebar-w:260px;
-  --right-w:240px;
-  --bottom-h:180px;
-
-  /* Motion */
-  --theme-transition:none;
-  --grain-opacity:.04;
-  --radius:0;
-
-  /* Translucent surface used by glass panels (menus, popovers) */
-  --c-glass:rgba(255,255,255,.90);
-}
-
-/* Dark theme: full token override */
-[data-theme="dark"]{
-  --c-bg:#101014;
-  --c-surface:#18181F;
-  --c-surface2:#1F1F28;
-  --c-panel:#131318;
-  --c-text:#F2F2F8;
-  --c-border:#EAEAF2;
-  --c-muted:#A0A0B0;
-
-  --c-primary:#6E6CD8;
-  --c-pink:#F272B6;
-  --c-blue:#5BA6F0;
-  --c-accent:#5BD6FF;
-  --c-green:#3DDC84;
-  --c-orange:#FB923C;
-  --c-red:#FF5C5C;
-  --c-purple:#B591FF;
-  --c-yellow:#FACC15;
-
-  --c-success:#3DDC84;
-  --c-danger:#FF5C5C;
-  --c-warn:#FFA94D;
-  --c-info:#5BD6FF;
-
-  --c-glass:rgba(22,22,28,.90);
-
-  --shadow:6px 6px 0 rgba(255,255,255,.18);
-  --shadow-sm:4px 4px 0 rgba(255,255,255,.12);
-  --shadow-lg:8px 8px 0 rgba(255,255,255,.22);
-  --shadow-hover:9px 9px 0 rgba(255,255,255,.25);
-  --shadow-active:1px 1px 0 rgba(255,255,255,.12);
-
-  --grain-opacity:.06;
-}
+/* Design tokens live in shared/tokens.css (loaded before this file). */
 
 /* ----- Reset ---------------------------------------------------------- */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -305,6 +213,7 @@ label{font-family:var(--font-ui);font-size:11px;text-transform:uppercase;letter-
   background:var(--c-surface);border:2px solid var(--c-border);
   font-family:var(--font-ui);font-size:10px;font-weight:700;
   padding:3px 6px;cursor:pointer;text-transform:uppercase;
+  width:auto;flex:0 0 auto;
 }
 .hud-hint{
   display:inline-flex;align-items:center;gap:6px;
@@ -522,6 +431,118 @@ label{font-family:var(--font-ui);font-size:11px;text-transform:uppercase;letter-
 ::-webkit-scrollbar-corner{ background:var(--c-surface2); }
 ::-webkit-scrollbar-button{ display:none; width:0; height:0; }
 textarea, .note-body, .paper, [contenteditable="true"]{ scrollbar-width:thin; }
+
+/* ----- Skip link ------------------------------------------------------ */
+.skip-link{
+  position:fixed;top:8px;left:8px;z-index:10000;
+  background:var(--c-primary);color:#fff;border:var(--bw-sm) solid var(--c-border);
+  padding:8px 14px;font-family:var(--font-ui);font-size:12px;font-weight:700;
+  text-transform:uppercase;box-shadow:var(--shadow-sm);
+  transform:translateY(-160%);transition:none;
+}
+.skip-link:focus{transform:translateY(0)}
+
+/* ----- HUD app switcher ----------------------------------------------- */
+.hud-switcher{height:100%}
+.hud-switcher .hud-menu-btn{display:inline-flex;align-items:center;gap:6px;font-size:var(--ui-font)}
+.hud-switcher .hud-dropdown{right:0;left:auto;min-width:220px}
+/* Free room for the app's own status chips before the bar starts clipping. */
+@media(max-width:1500px){.hud-hint{display:none}}
+@media(max-width:1150px){.hud-switcher .hud-menu-btn span{display:none}}
+/* Below this width the app status chips would clip the right-hand controls;
+   the same values stay visible in the app's own info panel/status bar. */
+@media(max-width:1120px){.hud-menubar .menubar-status{display:none}}
+.menubar-status{flex:0 0 auto;overflow:hidden}
+.hud-switcher-item{display:flex;align-items:center;gap:10px}
+.hud-switcher-item .hs-icon{width:16px;text-align:center;color:var(--c-muted)}
+.hud-switcher-item[aria-current="page"]{font-weight:700}
+.hud-switcher-item[aria-current="page"] .hs-icon{color:var(--c-primary)}
+.hud-switcher-sep{height:1px;background:var(--c-border);opacity:.2;margin:4px 0}
+
+/* ----- Preferences dialog --------------------------------------------- */
+.prefs-modal{width:min(480px,95vw)}
+.prefs-row{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.prefs-row .prefs-label{font-family:var(--font-ui);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--c-muted)}
+.prefs-row select{width:100%}
+.prefs-hint{font-family:var(--font-ui);font-size:10px;color:var(--c-muted);line-height:1.5;margin-top:2px}
+.prefs-note{font-size:11px;color:var(--c-muted);line-height:1.6;margin-top:6px;padding-top:10px;border-top:1px dashed var(--c-border)}
+
+/* ----- Density variants ------------------------------------------------ */
+/* Only presentation changes: same markup, same commands. */
+html[data-density="compact"] .btn{padding:7px 12px;font-size:11px}
+html[data-density="compact"] .btn-sm{padding:4px 9px;font-size:10px}
+html[data-density="compact"] .hud-item{padding:5px 12px}
+html[data-density="compact"] .modal-body{padding:14px}
+html[data-density="compact"] .modal-footer{padding:10px 14px}
+html[data-density="compact"] .field{margin-bottom:8px}
+html[data-density="compact"] .hud-menu-btn{padding:0 9px}
+
+/* ----- Workspace profile button ---------------------------------------- */
+.hud-profiles-btn{display:inline-flex;align-items:center;gap:6px;padding:3px 8px}
+.hud-profile-name{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:1500px){.hud-profile-name{display:none}}
+
+/* ----- Profile panels -------------------------------------------------- */
+/* A profile or the profile dialog sets html[data-panel-<key>]. */
+html[data-panel-tools="off"] #toolbar,
+html[data-panel-tools="off"] .toolbar,
+html[data-panel-inspector="off"] .right-panel,
+html[data-panel-inspector="off"] #properties,
+html[data-panel-bottom="off"] .bottom-bar,
+html[data-panel-sidebar="off"] .sidebar,
+html[data-panel-sidebar="off"] #sidebar,
+html[data-panel-toolbar="off"] .rich-toolbar{display:none !important}
+
+/* ----- Profile shape and surfaces -------------------------------------- */
+html[data-ui-profile] .btn,
+html[data-ui-profile] .tool-btn,
+html[data-ui-profile] .panel-tab,
+html[data-ui-profile] .layer-item,
+html[data-ui-profile] .note-item,
+html[data-ui-profile] .modal,
+html[data-ui-profile] .hud-dropdown,
+html[data-ui-profile] .hud-search-box,
+html[data-ui-profile] .shortcuts-modal,
+html[data-ui-profile] .app-logo{border-radius:var(--radius)}
+html[data-ui-profile] .tool-btn{box-shadow:none;border-width:var(--bw-sm)}
+html[data-ui-profile] .app-logo{box-shadow:var(--shadow-sm);transform:none}
+html[data-ui-profile="notion"] .note-item,
+html[data-ui-profile="obsidian"] .note-item{box-shadow:none}
+
+/* ----- Profile dialog --------------------------------------------------- */
+.profiles-modal{width:min(560px,95vw)}
+.profile-group{border:0;margin:0 0 16px;padding:0}
+.profile-group legend{
+  font-family:var(--font-ui);font-size:11px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.5px;color:var(--c-muted);
+  margin-bottom:8px;
+}
+.profile-option{
+  display:flex;gap:10px;align-items:flex-start;cursor:pointer;
+  background:var(--c-surface);border:var(--bw-sm) solid var(--c-border);
+  padding:10px;margin-bottom:8px;
+}
+.profile-option:hover{background:var(--c-surface2)}
+.profile-option:has(input:checked){border-color:var(--c-primary);box-shadow:0 0 0 2px var(--c-primary)}
+.profile-option input,
+.panel-toggle input{
+  margin-top:3px;accent-color:var(--c-primary);flex:0 0 auto;
+  /* Some pages load a checkbox skin that hides the native control. The
+     profile dialog needs the real control visible and keyboard reachable. */
+  opacity:1 !important;appearance:auto;-webkit-appearance:auto;
+  width:14px;height:14px;
+}
+.profile-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.profile-name{font-family:var(--font-ui);font-weight:700;font-size:12px;text-transform:uppercase}
+.profile-desc{font-size:11px;color:var(--c-muted);line-height:1.45}
+.profile-panels{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.panel-toggle{
+  display:flex;align-items:center;gap:8px;cursor:pointer;padding:6px;
+  font-family:var(--font-ui);font-size:11px;text-transform:none;color:var(--c-text);
+  border:var(--bw-sm) solid transparent;
+}
+.panel-toggle:hover{border-color:var(--c-border);background:var(--c-surface2)}
+@media(max-width:520px){.profile-panels{grid-template-columns:1fr}}
 
 /* ----- Reduced motion ------------------------------------------------- */
 @media (prefers-reduced-motion:reduce){

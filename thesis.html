@@ -13,9 +13,15 @@
 <meta name="theme-color" content="#2D7DD2">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="shared/fonts.css">
+<link rel="stylesheet" href="shared/tokens.css">
 <link rel="stylesheet" href="shared/float.css">
 <link rel="stylesheet" href="shared/elementary/css/elementary.css">
 <script src="shared/i18n.js"></script>
+<script src="shared/core/core.js"></script>
+<script src="shared/core/prefs.js"></script>
+<script src="shared/core/layout.js"></script>
+<script src="shared/core/profiles.js"></script>
+<script src="shared/core/suite.js"></script>
 <script src="shared/float.js"></script>
 <script src="shared/exporters.js"></script>
 
@@ -251,10 +257,12 @@ footer .f-section .k{color:var(--c-muted);text-transform:uppercase;letter-spacin
 </head>
 <body>
 
+<a class="skip-link" href="#workspace" data-i18n="common.skip_to_content">Skip to content</a>
+
 <header class="app-header">
   <div class="header-left">
     <a href="thesis.html" class="app-logo">THESIS</a>
-    <span class="version-badge">v5.3.3</span>
+    <span class="version-badge" data-suite-version>v5.4.1</span>
   </div>
   <div class="header-right">
     <button class="btn btn-sm" id="btn-find" title="Find & Replace (Ctrl+H)"><i class="fa-solid fa-magnifying-glass"></i></button>
@@ -404,7 +412,7 @@ footer .f-section .k{color:var(--c-muted);text-transform:uppercase;letter-spacin
     </div>
   </aside>
 
-  <main id="workspace">
+  <main id="workspace" tabindex="-1">
     <div id="paper" data-standard="abnt">
       <div id="cover-page">
         <div class="cover-top" contenteditable="true" data-i18n="thesis.cover_institution">INSTITUTION NAME</div>

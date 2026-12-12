@@ -11,13 +11,14 @@
 <link rel="apple-touch-icon" sizes="180x180" href="favicons/float-180.png">
 <link rel="shortcut icon" href="favicons/float.ico">
 <meta name="theme-color" content="#FFDE59">
-<meta name="description" content="Three offline-first tools for academic and creative work. No accounts, no cloud, no tracking.">
+<meta name="description" content="Four offline-first tools for academic and creative work. No accounts, no cloud, no tracking.">
 <meta name="author" content="Arik Closs Novais">
 <meta property="og:title" content="FLOAT SUITE: Offline-First Creative & Academic Suite">
 <meta property="og:description" content="Three offline-first tools. No accounts, no cloud, no tracking.">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="shared/fonts.css">
+<link rel="stylesheet" href="shared/tokens.css">
 <link rel="stylesheet" href="shared/float.css">
 
 <style>
@@ -193,6 +194,8 @@ footer .footer-bottom{max-width:1180px;margin:30px auto 0;padding-top:18px;borde
 </head>
 <body>
 
+<a class="skip-link" href="#top" data-i18n="common.skip_to_content">Skip to content</a>
+
 <!-- Loading screen -->
 <div class="loading-screen" id="loading-screen">
   <div class="loading-logo">FLOAT SUITE</div>
@@ -250,7 +253,7 @@ footer .footer-bottom{max-width:1180px;margin:30px auto 0;padding-top:18px;borde
           <span class="hero-card-title" id="hero-clock">00:00:00</span>
         </div>
         <div class="status-row">
-          <div class="status-line"><span class="status-key">APPS LOADED</span><span class="status-val">3 / 3</span></div>
+          <div class="status-line"><span class="status-key">APPS LOADED</span><span class="status-val">4 / 4</span></div>
           <div class="status-bar"><div class="status-fill"></div></div>
           <div class="status-line"><span class="status-key">NETWORK</span><span class="status-val">OFFLINE</span></div>
           <div class="status-line"><span class="status-key">SERVER UPLOADS</span><span class="status-val">0</span></div>
@@ -262,7 +265,7 @@ footer .footer-bottom{max-width:1180px;margin:30px auto 0;padding-top:18px;borde
 
   <!-- Stats -->
   <div class="stats-band reveal">
-    <div class="stat"><div class="stat-val" data-target="3">0</div><div class="stat-label" data-i18n="portal.stats_apps">Creative Apps</div></div>
+    <div class="stat"><div class="stat-val" data-target="4">0</div><div class="stat-label" data-i18n="portal.stats_apps">Creative Apps</div></div>
     <div class="stat"><div class="stat-val" data-target="100" data-suffix="%">0</div><div class="stat-label" data-i18n="portal.stats_offline">% Offline</div></div>
     <div class="stat"><div class="stat-val" data-target="0">0</div><div class="stat-label" data-i18n="portal.stats_requests">Network Requests</div></div>
     <div class="stat"><div class="stat-val" data-target="0">0</div><div class="stat-label" data-i18n="portal.stats_uploads">Server Uploads</div></div>
@@ -498,6 +501,7 @@ footer .footer-bottom{max-width:1180px;margin:30px auto 0;padding-top:18px;borde
       <a href="#" onclick="Float.showShortcuts();return false;" data-i18n="common.shortcuts">Keyboard Shortcuts</a>
       <a href="#" onclick="Float.openSearchOverlay();return false;" data-i18n="common.search">Search Commands</a>
       <a href="#" onclick="Float.cycleTheme();return false;" data-i18n="common.toggle_theme">Toggle Theme</a>
+      <a href="#" id="portal-prefs" data-i18n="common.workspace_prefs">Workspace Preferences</a>
     </div>
   </div>
   <div class="footer-bottom">
@@ -508,6 +512,11 @@ footer .footer-bottom{max-width:1180px;margin:30px auto 0;padding-top:18px;borde
 
 <!-- Scripts -->
 <script src="shared/i18n.js"></script>
+<script src="shared/core/core.js"></script>
+<script src="shared/core/prefs.js"></script>
+<script src="shared/core/layout.js"></script>
+<script src="shared/core/profiles.js"></script>
+<script src="shared/core/suite.js"></script>
 <script src="shared/float.js"></script>
 <script>
 (function(){
@@ -642,12 +651,16 @@ footer .footer-bottom{max-width:1180px;margin:30px auto 0;padding-top:18px;borde
   Float.registerCommand({id:'portal.apps', label:'Open Apps', group:'navigation', i18n:'portal.apps', run:() => document.getElementById('apps').scrollIntoView({behavior:'smooth'})});
   Float.registerCommand({id:'portal.features', label:'View Features', group:'navigation', i18n:'portal.features', run:() => document.getElementById('features').scrollIntoView({behavior:'smooth'})});
   Float.registerCommand({id:'portal.changelog', label:'View Changelog', group:'navigation', i18n:'portal.changelog', run:() => document.getElementById('changelog').scrollIntoView({behavior:'smooth'})});
-  Float.registerCommand({id:'portal.paint', label:'Open Paint.web', group:'apps', i18n:'portal.app_paint_title', run:() => location.href='paint.html', shortcut:{key:'1'}});
-  Float.registerCommand({id:'portal.inkling', label:'Open Inkling', group:'apps', i18n:'portal.app_inkling_title', run:() => location.href='inkling.html', shortcut:{key:'2'}});
-  Float.registerCommand({id:'portal.thesis', label:'Open Thesis', group:'apps', i18n:'portal.app_thesis_title', run:() => location.href='thesis.html', shortcut:{key:'3'}});
-  Float.registerCommand({id:'portal.notes', label:'Open Notebase', group:'apps', i18n:'portal.app_notes_title', run:() => location.href='notes.html', shortcut:{key:'4'}});
-  Float.registerCommand({id:'portal.theme', label:'Cycle Theme', group:'view', i18n:'common.toggle_theme', run:() => Float.cycleTheme(), shortcut:{key:'D'}});
+  /* App navigation commands come from shared/core/suite.js + float.js,
+     so the portal, the HUD and the app switcher share one source. */
   Float.registerCommand({id:'portal.top', label:'Back to Top', group:'view', i18n:'common.back_to_suite', run:() => window.scrollTo({top:0,behavior:'smooth'}), shortcut:{key:'T'}});
+
+  /* ---- Workspace preferences entry point ---- */
+  const prefsLink = document.getElementById('portal-prefs');
+  if(prefsLink) prefsLink.addEventListener('click', e => {
+    e.preventDefault();
+    FloatPrefs.openDialog();
+  });
 
 })();
 </script>

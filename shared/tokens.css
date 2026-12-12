@@ -1,0 +1,160 @@
+/* =========================================================================
+   FLOAT SUITE: Design tokens (single source of truth)
+   Loaded before float.css on every page.
+
+   Contract:
+   - Colours, spacing, typography, elevation and z-index live here only.
+   - Components consume var(--token); they must not hard-code colours.
+   - Density and layout presets change tokens, not component code.
+   ========================================================================= */
+
+:root{
+  /* Surfaces */
+  --c-bg:#F4F4F7;
+  --c-surface:#ffffff;
+  --c-surface2:#FAFAFC;
+  --c-panel:#ECECF1;
+  --c-text:#15151A;
+  --c-border:#15151A;
+  --c-muted:#5C5C6B;
+
+  /* Brand accents */
+  --c-primary:#5B5BD6;
+  --c-pink:#F272B6;
+  --c-blue:#2F6FED;
+  --c-accent:#00B8D9;
+  --c-green:#10B981;
+  --c-orange:#F97316;
+  --c-red:#E03131;
+  --c-purple:#7C3AED;
+  --c-yellow:#FACC15;
+
+  /* Status colors */
+  --c-success:#10B981;
+  --c-danger:#E03131;
+  --c-warn:#F97316;
+  --c-info:#00B8D9;
+
+  /* Lines, radii & shadows */
+  --bw:3px;
+  --bw-sm:2px;
+  --radius:0;
+  --radius-sm:0;
+  --radius-lg:0;
+  --shadow:6px 6px 0 #000;
+  --shadow-sm:4px 4px 0 #000;
+  --shadow-lg:8px 8px 0 #000;
+  --shadow-hover:9px 9px 0 #000;
+  --shadow-active:2px 2px 0 #000;
+
+  /* Typography */
+  --font-head:'Archivo Black',sans-serif;
+  --font-ui:'Space Mono',monospace;
+  --font-body:'Helvetica Neue',Helvetica,Arial,sans-serif;
+  --font-size-xs:10px;
+  --font-size-sm:11px;
+  --font-size-md:12px;
+  --font-size-lg:16px;
+
+  /* Spacing scale (4px base) */
+  --sp-1:4px;
+  --sp-2:8px;
+  --sp-3:12px;
+  --sp-4:16px;
+  --sp-5:24px;
+  --sp-6:32px;
+
+  /* UI metrics (read by float.css and the HUD) */
+  --ui-gap:var(--sp-2);
+  --ui-pad:var(--sp-3);
+  --ui-font:var(--font-size-md);
+  --control-h:34px;
+  --control-h-sm:28px;
+  --row-h:30px;
+
+  /* Layout (apps override per page) */
+  --header-h:52px;
+  --menu-h:32px;
+  --sidebar-w:260px;
+  --right-w:240px;
+  --bottom-h:180px;
+
+  /* Layering */
+  --z-header:50;
+  --z-sidebar:500;
+  --z-menubar:1000;
+  --z-context:1001;
+  --z-modal:8500;
+  --z-overlay:9000;
+  --z-shortcuts:9100;
+  --z-toast:9500;
+  --z-loading:9999;
+  --z-dropdown:9999;
+
+  /* Motion */
+  --theme-transition:none;
+  --grain-opacity:.04;
+
+  /* Translucent surface used by glass panels (menus, popovers) */
+  --c-glass:rgba(255,255,255,.90);
+}
+
+/* Dark theme: full token override */
+[data-theme="dark"]{
+  --c-bg:#101014;
+  --c-surface:#18181F;
+  --c-surface2:#1F1F28;
+  --c-panel:#131318;
+  --c-text:#F2F2F8;
+  --c-border:#EAEAF2;
+  --c-muted:#A0A0B0;
+
+  --c-primary:#6E6CD8;
+  --c-pink:#F272B6;
+  --c-blue:#5BA6F0;
+  --c-accent:#5BD6FF;
+  --c-green:#3DDC84;
+  --c-orange:#FB923C;
+  --c-red:#FF5C5C;
+  --c-purple:#B591FF;
+  --c-yellow:#FACC15;
+
+  --c-success:#3DDC84;
+  --c-danger:#FF5C5C;
+  --c-warn:#FFA94D;
+  --c-info:#5BD6FF;
+
+  --c-glass:rgba(22,22,28,.90);
+
+  --shadow:6px 6px 0 rgba(255,255,255,.18);
+  --shadow-sm:4px 4px 0 rgba(255,255,255,.12);
+  --shadow-lg:8px 8px 0 rgba(255,255,255,.22);
+  --shadow-hover:9px 9px 0 rgba(255,255,255,.25);
+  --shadow-active:1px 1px 0 rgba(255,255,255,.12);
+
+  --grain-opacity:.06;
+}
+
+/* ----- Density ------------------------------------------------------- */
+/* Set on <html> by shared/core/prefs.js. Components read the metrics. */
+html[data-density="comfortable"]{
+  --ui-gap:var(--sp-2);
+  --ui-pad:var(--sp-3);
+  --ui-font:var(--font-size-md);
+  --control-h:34px;
+  --control-h-sm:28px;
+  --row-h:30px;
+}
+html[data-density="compact"]{
+  --ui-gap:6px;
+  --ui-pad:var(--sp-2);
+  --ui-font:var(--font-size-sm);
+  --control-h:30px;
+  --control-h-sm:24px;
+  --row-h:26px;
+  --menu-h:28px;
+}
+
+/* Native controls (select popups, date pickers, scrollbars) follow the theme */
+:root{color-scheme:light}
+[data-theme="dark"]{color-scheme:dark}

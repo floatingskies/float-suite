@@ -13,6 +13,7 @@
 <meta name="theme-color" content="#9966FF">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="shared/fonts.css">
+<link rel="stylesheet" href="shared/tokens.css">
 <link rel="stylesheet" href="shared/float.css">
 <style>
   /* ----- Notebase layout ------------------------------------------------ */
@@ -313,12 +314,14 @@ transition:none;
 </head>
 <body>
 
+<a class="skip-link" href="#pane" data-i18n="common.skip_to_content">Skip to content</a>
+
 <header class="app-header">
   <div class="header-left">
     <a href="notes.html" class="app-logo" title="Notebase">
       <i class="fa-solid fa-book-open" style="font-size:13px;margin-right:5px"></i>
       NOTEBASE
-      <span class="logo-suffix">v1.0</span>
+      <span class="logo-suffix" data-suite-version>v5.4.1</span>
     </a>
     <div class="app-brand" style="margin-left:12px">
       <span data-i18n="notes.tagline" style="font-size:12px;opacity:.7"></span>
@@ -367,7 +370,7 @@ transition:none;
     </div>
   </aside>
 
-  <main id="pane" class="pane">
+  <main id="pane" class="pane" tabindex="-1">
     <div class="empty-state" id="empty-state">
       <div>
         <div class="big"><i class="fa-solid fa-book-open"></i></div>
@@ -448,6 +451,11 @@ transition:none;
 <input type="file" id="import-folder" webkitdirectory directory multiple hidden>
 
 <script src="shared/i18n.js"></script>
+<script src="shared/core/core.js"></script>
+<script src="shared/core/prefs.js"></script>
+<script src="shared/core/layout.js"></script>
+<script src="shared/core/profiles.js"></script>
+<script src="shared/core/suite.js"></script>
 <script src="shared/float.js"></script>
 <script src="shared/exporters.js"></script>
 <script>

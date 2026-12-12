@@ -9,7 +9,9 @@
   'use strict';
 
   const I18n = global.FloatI18n;
+  const Core = global.FloatCore;
   if(!I18n) console.warn('[float.js] i18n.js must be loaded first');
+  if(!Core) console.warn('[float.js] shared/core/core.js must be loaded first');
 
   /* ----- DOM helpers -------------------------------------------------- */
   const $  = (sel, root=document) => root.querySelector(sel);
@@ -109,6 +111,12 @@
     if(mode === 'dark')  return 'fa-moon';
     return 'fa-circle-half-stroke';
   }
+  function activeProfileName(){
+    if(!global.FloatProfiles) return I18n ? I18n.t('common.profile_float') : 'Float';
+    const profile = global.FloatProfiles.get(global.FloatProfiles.activeId);
+    if(!profile) return I18n ? I18n.t('common.profile_float') : 'Float';
+    return profile.i18n ? I18n.t(profile.i18n) : profile.label;
+  }
   function themeLabel(mode){
     return I18n ? I18n.t('common.theme_'+(mode==='auto'?'auto':mode)) : mode;
   }
@@ -143,11 +151,28 @@
   });
 
   /* ----- Modals ------------------------------------------------------- */
+  let _modalReturnFocus = null;
+
+  function trapModalFocus(e){
+    if(e.key !== 'Tab') return;
+    const overlay = e.currentTarget;
+    const items = $$('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])', overlay)
+      .filter(node => node.offsetParent !== null);
+    if(!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  }
+
   function openModal(id){
     const overlay = (typeof id === 'string') ? document.getElementById(id) : id;
     if(!overlay) return;
+    _modalReturnFocus = document.activeElement;
     overlay.classList.add('open');
     overlay.style.display = 'flex';
+    overlay.setAttribute('aria-hidden', 'false');
+    overlay.addEventListener('keydown', trapModalFocus);
     const focusable = overlay.querySelector('input,textarea,select,button');
     if(focusable) setTimeout(() => focusable.focus(), 60);
     document.dispatchEvent(new CustomEvent('float:modalopen', {detail:{overlay}}));
@@ -156,7 +181,14 @@
     const overlay = (typeof id === 'string') ? document.getElementById(id) : id;
     if(!overlay) return;
     overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.removeEventListener('keydown', trapModalFocus);
     setTimeout(() => { overlay.style.display = ''; }, 180);
+    const back = _modalReturnFocus;
+    _modalReturnFocus = null;
+    if(back && typeof back.focus === 'function' && document.contains(back)){
+      setTimeout(() => back.focus(), 0);
+    }
     document.dispatchEvent(new CustomEvent('float:modalclose', {detail:{overlay}}));
   }
   function bindModalClose(overlay){
@@ -178,15 +210,47 @@
     if(!opts || !opts.key || typeof opts.fn !== 'function') return;
     _shortcuts.push(Object.assign({mod:[], group:'common', scope:null, label:''}, opts));
   }
+  function addCommandShortcut(commandId, shortcut, opts){
+    if(!shortcut || !shortcut.key) return;
+    addShortcut(Object.assign({}, opts, {
+      key: shortcut.key,
+      mod: shortcut.mod || [],
+      command: commandId,
+      fn: () => executeCommand(commandId)
+    }));
+  }
   function getShortcuts(){ return _shortcuts.slice(); }
-  function clearShortcuts(){ _shortcuts.length = 0; }
+  function removeShortcuts(predicate){
+    if(typeof predicate !== 'function') return;
+    for(let i = _shortcuts.length - 1; i >= 0; i--){
+      if(predicate(_shortcuts[i])) _shortcuts.splice(i, 1);
+    }
+  }
+  /* Apps rebuild their shortcut set on every HUD refresh. Shortcuts marked
+     persistent (suite-wide bindings) survive that rebuild. */
+  function clearShortcuts(){
+    for(let i = _shortcuts.length - 1; i >= 0; i--){
+      if(!_shortcuts[i].persistent) _shortcuts.splice(i, 1);
+    }
+  }
+
+  function resolveBinding(s){
+    let ov = null;
+    if(s && s.command){
+      if(global.FloatProfiles) ov = global.FloatProfiles.shortcutFor(s.command);
+      if(!ov && global.FloatLayout) ov = global.FloatLayout.shortcutFor(s.command);
+    }
+    return {
+      mod: (ov && ov.mod) || s.mod || [],
+      key: (ov && ov.key) || s.key
+    };
+  }
 
   function formatKeys(s){
+    const binding = resolveBinding(s);
     const parts = [];
-    if(s.mod && s.mod.length){
-      s.mod.forEach(m => parts.push(m));
-    }
-    parts.push(s.key);
+    binding.mod.forEach(m => parts.push(m));
+    parts.push(binding.key);
     return parts.map(p => '<kbd>'+p.replace('Cmd','⌘').replace('Shift','⇧').replace('Alt','⌥').replace('Ctrl','⌃')+'</kbd>').join(' ');
   }
 
@@ -202,11 +266,11 @@
       const g = s.group || 'common';
       (groups[g] = groups[g] || []).push(s);
     });
-    const groupOrder = ['file','edit','tools','view','insert','format','references','layers','filter','help','common'];
+    const groupOrder = ['file','edit','tools','view','insert','format','references','layers','filter','workspace','help','common'];
     const groupLabels = {
       file:'File',edit:'Edit',tools:'Tools',view:'View',insert:'Insert',
       format:'Format',references:'References',layers:'Layers',filter:'Filter',
-      help:'Help',common:'General'
+      workspace:'Workspace',help:'Help',common:'General'
     };
     const html = ['<div class="shortcuts-modal" role="document">',
       '<h2><i class="fa-solid fa-keyboard"></i> ', I18n ? I18n.t('common.shortcuts') : 'Shortcuts', '</h2>',
@@ -244,18 +308,36 @@
      Either `label` or `i18n` is required: `i18n` is resolved live against
      the current language so labels follow the active locale.
   */
-  const _commands = []; // {id,label,i18n,group,run,shortcut,icon}
+  /* The registry itself lives in shared/core/core.js so that non-UI code
+     (presets, future panels, future plugins) can use commands too. */
+  const _localCommands = [];
   function registerCommand(c){
-    if(!c || !c.id || typeof c.run !== 'function') return;
-    if(!c.label && !c.i18n) return;
-    // De-dupe by id (re-registration replaces the previous entry)
-    const existing = _commands.findIndex(x => x.id === c.id);
-    if(existing >= 0) _commands[existing] = c;
-    else _commands.push(c);
+    if(Core) { Core.commands.register(c); return; }
+    if(!c || !c.id || typeof c.run !== 'function' || (!c.label && !c.i18n)) return;
+    const existing = _localCommands.findIndex(x => x.id === c.id);
+    if(existing >= 0) _localCommands[existing] = c;
+    else _localCommands.push(c);
   }
-  function clearCommands(){ _commands.length = 0; }
-  function getCommands(){ return _commands.slice(); }
-  function findCommand(id){ return _commands.find(c => c.id === id); }
+  function clearCommands(){
+    if(Core) { Core.commands.clear(); return; }
+    _localCommands.length = 0;
+  }
+  function getCommands(){ return Core ? Core.commands.list() : _localCommands.slice(); }
+  function findCommand(id){ return Core ? Core.commands.find(id) : _localCommands.find(c => c.id === id); }
+  function executeCommand(id, payload){
+    if(Core) return Core.commands.execute(id, payload);
+    const c = findCommand(id);
+    if(!c) return false;
+    try{ c.run(payload); return true; }catch(e){ console.error(e); return false; }
+  }
+
+  if(Core){
+    Core.bus.on('command:error', msg => {
+      const label = I18n ? I18n.t('common.error') : 'Error';
+      const detail = (msg && msg.error && msg.error.message) || (msg && msg.id) || '';
+      toast(label + (detail ? ': ' + detail : ''), 'danger');
+    });
+  }
   function commandLabel(c){
     if(!c) return '';
     if(c.i18n && I18n) return I18n.t(c.i18n);
@@ -282,7 +364,7 @@
     bar = el('div', {class:'hud-menubar', id:'hud-menubar', role:'menubar'});
 
     spec.menus.forEach((m, idx) => {
-      const menu = el('div', {class:'hud-menu', role:'menuitem', 'aria-haspopup':'true', tabindex:'0'});
+      const menu = el('div', {class:'hud-menu', role:'menuitem', 'aria-haspopup':'true', 'aria-expanded':'false', tabindex:'0'});
       const btn = el('button', {
         class:'hud-menu-btn',
         type:'button',
@@ -321,6 +403,35 @@
     );
     right.appendChild(hint);
 
+    // App switcher: first-class cross-app navigation from every page.
+    if(global.FloatSuite){
+      const currentApp = global.FloatSuite.current();
+      const switcher = el('div', {class:'hud-menu hud-switcher'});
+      const sBtn = el('button', {
+        class:'hud-menu-btn', type:'button',
+        'aria-haspopup':'menu', 'aria-expanded':'false',
+        title: I18n ? I18n.t('common.apps') : 'Apps',
+        onclick: e => { e.stopPropagation(); toggleMenu(switcher); }
+      }, el('i', {class:'fa-solid fa-layer-group'}), el('span', {}, currentApp ? currentApp.name : 'Float Suite'));
+      switcher.appendChild(sBtn);
+      const sDd = el('div', {class:'hud-dropdown', role:'menu'});
+      global.FloatSuite.apps().forEach(app => {
+        const isCurrent = !!(currentApp && currentApp.id === app.id);
+        const item = el('button', {
+          class:'hud-item hud-switcher-item', type:'button', role:'menuitem',
+          'aria-current': isCurrent ? 'page' : null,
+          onclick: () => { closeAllMenus(); if(!isCurrent) global.FloatSuite.open(app.id); }
+        },
+          el('span', {class:'hs-icon'}, el('i', {class:'fa-solid ' + app.icon})),
+          el('span', {class:'hud-item-label'}, app.name),
+          isCurrent ? el('i', {class:'fa-solid fa-check'}) : null
+        );
+        sDd.appendChild(item);
+      });
+      switcher.appendChild(sDd);
+      right.appendChild(switcher);
+    }
+
     // Language selector
     const langSelect = el('select', {
       class:'hud-lang-select',
@@ -342,6 +453,35 @@
       onclick: () => cycleTheme()
     }, el('i', {class:'fa-solid theme-icon ' + themeIcon(getThemeMode())}));
     right.appendChild(themeBtn);
+
+    // Workspace profile (layout, panels and keys for this app)
+    const profileBtn = el('button', {
+      class:'hud-lang-select hud-profiles-btn',
+      type:'button',
+      id:'hud-profiles',
+      'aria-haspopup':'dialog',
+      title: (I18n ? I18n.t('common.workspace_profile') : 'Workspace profile'),
+      'aria-label': (I18n ? I18n.t('common.workspace_profile') : 'Workspace profile'),
+      onclick: () => {
+        if(global.FloatProfiles) global.FloatProfiles.openDialog();
+        else toast('Profiles are not available', 'warn');
+      }
+    }, el('i', {class:'fa-solid fa-palette'}), el('span', {class:'hud-profile-name'}, activeProfileName()));
+    right.appendChild(profileBtn);
+
+    // Workspace preferences (theme, density, layout preset)
+    const prefsBtn = el('button', {
+      class:'hud-lang-select',
+      type:'button',
+      id:'hud-preferences',
+      title: I18n ? I18n.t('common.workspace_prefs') : 'Workspace Preferences',
+      'aria-label': I18n ? I18n.t('common.workspace_prefs') : 'Workspace Preferences',
+      onclick: () => {
+        if(global.FloatPrefs) global.FloatPrefs.openDialog();
+        else toast('Preferences are not available', 'warn');
+      }
+    }, el('i', {class:'fa-solid fa-sliders'}));
+    right.appendChild(prefsBtn);
 
     // Help button
     const helpBtn = el('button', {
@@ -386,10 +526,18 @@
   function toggleMenu(menu){
     const isOpen = menu.classList.contains('open');
     closeAllMenus();
-    if(!isOpen) menu.classList.add('open');
+    if(!isOpen){
+      menu.classList.add('open');
+      menu.setAttribute('aria-expanded', 'true');
+      const first = menu.querySelector('.hud-item:not([disabled])');
+      if(first) setTimeout(() => first.focus(), 0);
+    }
   }
   function closeAllMenus(){
-    $$('.hud-menu.open').forEach(m => m.classList.remove('open'));
+    $$('.hud-menu.open').forEach(m => {
+      m.classList.remove('open');
+      m.setAttribute('aria-expanded', 'false');
+    });
   }
 
   /* ----- HUD search overlay ------------------------------------------ */
@@ -443,7 +591,7 @@
     const container = $('#hud-search-results');
     if(!container) return;
     const q = (query || '').toLowerCase().trim();
-    const list = _commands.map(c => {
+    const list = getCommands().map(c => {
       const label = commandLabel(c);
       return Object.assign({}, c, {_label:label, _group:c.group || 'common'});
     }).filter(c => !q || c._label.toLowerCase().indexOf(q) >= 0 || c._group.toLowerCase().indexOf(q) >= 0 || (c.id && c.id.indexOf(q)>=0));
@@ -513,7 +661,8 @@
     _shortcuts.forEach(s => {
       if(s.scope && !s.scope()) return;
       if(inField && !s.allowInField) return;
-      const mod = s.mod || [];
+      const binding = resolveBinding(s);
+      const mod = binding.mod || [];
       const wantCtrl = mod.indexOf('Ctrl')>=0 || mod.indexOf('Cmd')>=0;
       const wantShift = mod.indexOf('Shift')>=0;
       const wantAlt = mod.indexOf('Alt')>=0;
@@ -522,11 +671,12 @@
       if(wantShift !== e.shiftKey) return;
       if(wantAlt !== e.altKey) return;
       // Normalize key
+      const wanted = binding.key;
       let key = e.key;
       if(key === ' ') key = 'Space';
-      if(s.key === 'Space' && e.key !== ' ') return;
-      if(s.key.length === 1 && s.key !== key.toLowerCase() && s.key !== key.toUpperCase()) return;
-      if(s.key.length > 1 && s.key !== key && s.key !== key.toLowerCase()) return;
+      if(wanted === 'Space' && e.key !== ' ') return;
+      if(wanted.length === 1 && wanted !== key.toLowerCase() && wanted !== key.toUpperCase()) return;
+      if(wanted.length > 1 && wanted !== key && wanted !== key.toLowerCase()) return;
       e.preventDefault();
       try{ s.fn(e); }catch(err){ console.error(err); }
     });
@@ -550,12 +700,68 @@
     $, $$, el, clamp, uid,
     toast,
     openModal, closeModal, initModals, bindModalClose,
-    addShortcut, getShortcuts, clearShortcuts, showShortcuts, hideShortcuts,
+    addShortcut, addCommandShortcut, getShortcuts, removeShortcuts, clearShortcuts, showShortcuts, hideShortcuts,
     getThemeMode, setThemeMode, cycleTheme, applyTheme, detectTheme, updateThemeIcons,
-    registerCommand, getCommands, findCommand, clearCommands, commandLabel,
+    registerCommand, getCommands, findCommand, clearCommands, commandLabel, executeCommand,
     mountHUD, rebuildHUD,
     openSearchOverlay, closeSearchOverlay,
     rememberSpec
   };
+
+  /* ----- Global commands (available in every page) -------------------- */
+  const APP_LABEL_KEYS = {
+    portal:'common.back_to_suite',
+    paint:'portal.app_paint_title',
+    inkling:'portal.app_inkling_title',
+    thesis:'portal.app_thesis_title',
+    notes:'portal.app_notes_title'
+  };
+  const currentApp = global.FloatSuite ? global.FloatSuite.current() : null;
+  if(global.FloatSuite){
+    global.FloatSuite.apps().forEach(app => {
+      if(currentApp && app.id === currentApp.id) return;
+      registerCommand({
+        id: 'suite.open.' + app.id,
+        i18n: APP_LABEL_KEYS[app.id] || 'common.apps',
+        group: 'suite',
+        run: () => global.FloatSuite.open(app.id)
+      });
+    });
+  }
+  registerCommand({id:'app.search', i18n:'common.search', group:'view', run:() => openSearchOverlay()});
+  registerCommand({id:'app.shortcuts', i18n:'common.shortcuts', group:'help', run:() => showShortcuts()});
+  registerCommand({id:'app.theme', i18n:'common.toggle_theme', group:'view', run:() => cycleTheme()});
+  registerCommand({id:'app.preferences', i18n:'common.workspace_prefs', group:'view', run:() => {
+    if(global.FloatPrefs) global.FloatPrefs.openDialog();
+  }});
+  registerCommand({id:'app.profiles', i18n:'common.workspace_profile', group:'workspace', run:() => {
+    if(global.FloatProfiles) global.FloatProfiles.openDialog();
+  }});
+  addCommandShortcut('app.preferences', {mod:['Ctrl'], key:','}, {
+    label: I18n ? I18n.t('common.workspace_prefs') : 'Workspace Preferences',
+    group: 'view',
+    allowInField: true,
+    persistent: true
+  });
+  addCommandShortcut('app.profiles', {mod:['Ctrl','Shift'], key:'P'}, {
+    label: I18n ? I18n.t('common.workspace_profile') : 'Workspace profile',
+    group: 'workspace',
+    persistent: true
+  });
+
+  if(global.FloatSuite) global.FloatSuite.init();
+  if(global.FloatPrefs) global.FloatPrefs.init();
+  if(global.FloatProfiles) global.FloatProfiles.init();
+  if(Core){
+    Core.bus.on('profile:change', () => {
+      const btn = $('#hud-profiles');
+      if(!btn) return;
+      const label = activeProfileName();
+      btn.title = (I18n ? I18n.t('common.workspace_profile') : 'Workspace profile') + ': ' + label;
+      btn.setAttribute('aria-label', btn.title);
+      const span = btn.querySelector('.hud-profile-name');
+      if(span) span.textContent = label;
+    });
+  }
 
 })(window);

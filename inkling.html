@@ -13,8 +13,14 @@
 <meta name="theme-color" content="#FF90E8">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="shared/fonts.css">
+<link rel="stylesheet" href="shared/tokens.css">
 <link rel="stylesheet" href="shared/float.css">
 <script src="shared/i18n.js"></script>
+<script src="shared/core/core.js"></script>
+<script src="shared/core/prefs.js"></script>
+<script src="shared/core/layout.js"></script>
+<script src="shared/core/profiles.js"></script>
+<script src="shared/core/suite.js"></script>
 <script src="shared/float.js"></script>
 <script src="shared/exporters.js"></script>
 
@@ -128,10 +134,12 @@ body{display:flex;flex-direction:column;background:var(--c-bg)}
 </head>
 <body>
 
+<a class="skip-link" href="#workspace" data-i18n="common.skip_to_content">Skip to content</a>
+
 <header class="app-header">
   <div class="header-left">
     <a href="inkling.html" class="app-logo">INKLING</a>
-    <span class="version-badge">v5.4.1</span>
+    <span class="version-badge" data-suite-version>v5.4.1</span>
   </div>
   <div class="header-center">
     <button class="preset-btn" data-w="900" data-h="600">900×600</button>
@@ -151,7 +159,7 @@ body{display:flex;flex-direction:column;background:var(--c-bg)}
 </header>
 <div id="hud-mount"></div>
 
-<div id="workspace">
+<div id="workspace" tabindex="-1">
   <nav id="toolbar" aria-label="Tools">
     <button class="tool-btn active" data-tool="select" title="Select (V)"><i class="fa-solid fa-arrow-pointer"></i></button>
     <button class="tool-btn" data-tool="direct" title="Direct Select (A)"><i class="fa-solid fa-up-down-left-right"></i></button>

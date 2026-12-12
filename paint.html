@@ -13,8 +13,14 @@
 <meta name="theme-color" content="#FFDE59">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="shared/fonts.css">
+<link rel="stylesheet" href="shared/tokens.css">
 <link rel="stylesheet" href="shared/float.css">
 <script src="shared/i18n.js"></script>
+<script src="shared/core/core.js"></script>
+<script src="shared/core/prefs.js"></script>
+<script src="shared/core/layout.js"></script>
+<script src="shared/core/profiles.js"></script>
+<script src="shared/core/suite.js"></script>
 <script src="shared/float.js"></script>
 <script src="shared/exporters.js"></script>
 
@@ -178,11 +184,13 @@ body{display:flex;flex-direction:column}
 </head>
 <body>
 
+<a class="skip-link" href="#app" data-i18n="common.skip_to_content">Skip to content</a>
+
 <!-- Header -->
 <header class="app-header">
   <div class="header-left">
     <a href="paint.html" class="app-logo">PAINT<span class="logo-suffix">.WEB</span></a>
-    <span class="version-badge">v5.4.1</span>
+    <span class="version-badge" data-suite-version>v5.4.1</span>
   </div>
   <div class="header-right">
     <button class="btn btn-sm" id="btn-import"><i class="fa-solid fa-image"></i> <span data-i18n="common.import">Import</span></button>
@@ -196,7 +204,7 @@ body{display:flex;flex-direction:column}
 <div id="hud-mount"></div>
 
 <!-- Main app -->
-<div id="app">
+<div id="app" tabindex="-1">
 
   <!-- Left toolbar -->
   <nav class="toolbar" aria-label="Tools">
