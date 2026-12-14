@@ -481,7 +481,7 @@ footer .f-section .k{color:var(--c-muted);text-transform:uppercase;letter-spacin
       </div>
       <div class="field"><label data-i18n="common.filename">Filename</label><input type="text" id="exp-name" value="document"></div>
       <div class="field-row"><input type="checkbox" id="exp-include-cover" checked> <label for="exp-include-cover">Include cover page</label></div>
-      <div class="field-row"><input type="checkbox" id="exp-include-pagenums" checked> <label for="exp-include-pagenums">Include page numbers</label></div>
+      <div class="field-row" id="exp-pagenums-row"><input type="checkbox" id="exp-include-pagenums" checked> <label for="exp-include-pagenums">Include page numbers</label></div>
     </div>
     <div class="modal-footer">
       <button class="btn" onclick="Float.closeModal('modal-export')" data-i18n="common.cancel">Cancel</button>
@@ -990,6 +990,7 @@ footer .f-section .k{color:var(--c-muted);text-transform:uppercase;letter-spacin
       // Add the footnote text at the bottom
       const fn = document.createElement('div');
       fn.id = id;
+      fn.className = 'footnote-text';
       fn.style.fontSize = '9pt';
       fn.style.marginTop = '6pt';
       fn.style.borderTop = '1px solid #000';
@@ -1328,6 +1329,39 @@ footer .f-section .k{color:var(--c-muted);text-transform:uppercase;letter-spacin
       this.updateOutline();
       // Auto-refresh any TOC in the document
       this.updateTOC();
+      // Keep every page break aligned to the start of a sheet
+      this.syncPageBreaks();
+    }
+
+    /* The sheet separators are drawn every --page-h from the top of the
+     * paper. A break near the bottom of a sheet left the following text on
+     * the same sheet, so the new page looked like a continuation. Push the
+     * next content to the content top of the next sheet instead.
+     */
+    syncPageBreaks(){
+      const breaks = this.editor.querySelectorAll('.page-break');
+      if(!breaks.length) return;
+      const width = this.settings.width || '210mm';
+      if(width === 'full'){
+        breaks.forEach(b => { b.style.marginBottom = '0'; });
+        return;
+      }
+      const pageMm = (width === 'letter') ? 279.4 : 297;
+      const pageWidthMm = (width === 'letter') ? 215.9 : 210;
+      const mmPx = this.paper.clientWidth / pageWidthMm;
+      if(!mmPx || !isFinite(mmPx)) return;
+      const pageH = pageMm * mmPx;
+      const padTop = parseFloat(getComputedStyle(this.paper).paddingTop) || 0;
+      breaks.forEach(el => {
+        const top = el.offsetTop;
+        const height = el.offsetHeight;
+        const sheetTop = Math.floor(top / pageH) * pageH;
+        // Already at the top of a sheet: nothing to add.
+        if(top - sheetTop < padTop){ el.style.marginBottom = '0'; return; }
+        const nextTop = sheetTop + pageH + padTop;
+        const gap = Math.max(0, nextTop - (top + height));
+        el.style.marginBottom = Math.round(gap) + 'px';
+      });
     }
 
     /* Count pages from the real layout: content height / page sheet height */
@@ -1516,12 +1550,21 @@ footer .f-section .k{color:var(--c-muted);text-transform:uppercase;letter-spacin
     /* ---- Export ---- */
     openExport(){
       openModal('modal-export');
+      this.updateExportOptions();
+    }
+    /* Page numbers exist only in PDF (drawn in the margin) and DOCX (footer).
+       Hide the option for the other formats instead of ignoring it. */
+    updateExportOptions(){
+      const chip = $('#export-formats .active');
+      const fmt = chip ? chip.dataset.fmt : 'pdf';
+      const supported = (fmt === 'pdf' || fmt === 'docx');
+      const row = $('#exp-pagenums-row');
+      if(row) row.style.display = supported ? '' : 'none';
     }
     doExport(){
       const fmt = $('#export-formats .active').dataset.fmt;
       const name = $('#exp-name').value || 'document';
       const includeCover = $('#exp-include-cover').checked;
-      const includePageNums = $('#exp-include-pagenums').checked;
       // Build a clean copy of the paper for export
       const exportNode = this.paper.cloneNode(true);
       // Exports are plain white pages: no on-screen sheet separators or theme colours
@@ -1534,10 +1577,6 @@ footer .f-section .k{color:var(--c-muted);text-transform:uppercase;letter-spacin
         const cover = exportNode.querySelector('#cover-page');
         if(cover){ cover.classList.remove('visible'); cover.style.display = 'none'; }
       }
-      if(!includePageNums){
-        const pn = exportNode.querySelector('#page-numbers');
-        if(pn){ pn.classList.remove('visible'); pn.style.display = 'none'; }
-      }
       // Remove editor-specific stuff
       exportNode.querySelectorAll('.page-break').forEach(el => {
         el.textContent = '';
@@ -1546,6 +1585,11 @@ footer .f-section .k{color:var(--c-muted);text-transform:uppercase;letter-spacin
         el.style.margin = '0';
         el.style.padding = '0';
       });
+      // The on-screen page counter is a preview line only. In an export it
+      // landed at the end of the text as a stray number in the middle of a
+      // page, so PDF and DOCX use real page numbers instead.
+      const onScreenPagenums = exportNode.querySelector('#page-numbers');
+      if(onScreenPagenums) onScreenPagenums.remove();
 
       if(fmt === 'html'){
         this.exportHTML(exportNode, name);
@@ -1618,7 +1662,8 @@ a{color:#2D7DD2;text-decoration:underline}
         .then(() => globalThis.html2canvas(node, {scale:2, useCORS:true, backgroundColor:'#FFFFFF', scrollY:0}))
         .then(canvas => {
           tempContainer.remove();
-          return FloatExport.canvasToPDF(canvas, name, {background:'#FFFFFF', orientation:'portrait', margin_mm:0});
+          const pageNumbers = $('#exp-include-pagenums').checked;
+          return FloatExport.canvasToPDF(canvas, name, {background:'#FFFFFF', orientation:'portrait', margin_mm:0, pageNumbers});
         })
         .then(() => { toast(I.t('thesis.toast_export_pdf'), 'success'); closeModal('modal-export'); })
         .catch(err => {
@@ -1629,7 +1674,8 @@ a{color:#2D7DD2;text-decoration:underline}
     }
     exportDOCX(node, name){
       toast(I.t('thesis.toast_generating', {fmt:'DOCX'}), 'info', 1500);
-      FloatExport.htmlToDocx(node, name, {title:name, author:'Float Suite Thesis'})
+      const pageNumbers = $('#exp-include-pagenums').checked;
+      FloatExport.htmlToDocx(node, name, {title:name, author:'Float Suite Thesis', pageNumbers})
         .then(() => { toast(I.t('thesis.toast_export_docx'), 'success'); closeModal('modal-export'); })
         .catch(err => { console.error(err); toast(I.t('common.failed') + ': ' + err.message, 'danger'); });
     }
@@ -1789,6 +1835,7 @@ a{color:#2D7DD2;text-decoration:underline}
         const f = e.target.closest('.chip'); if(!f) return;
         $$('#export-formats .chip').forEach(x => x.classList.remove('active'));
         f.classList.add('active');
+        this.updateExportOptions();
       });
       $('#exp-go').addEventListener('click', () => this.doExport());
 
@@ -1837,6 +1884,9 @@ a{color:#2D7DD2;text-decoration:underline}
       });
     }
     bindEditor(){
+      // Enter on the empty last line leaves a quote; Backspace at its start
+      // turns the quote back into normal text.
+      this.editor.addEventListener('keydown', e => this.handleQuoteKeys(e));
       // Update stats on editor changes
       this.editor.addEventListener('input', () => {
         clearTimeout(this._statsTimer);
@@ -1850,6 +1900,67 @@ a{color:#2D7DD2;text-decoration:underline}
         const text = (e.clipboardData || window.clipboardData).getData('text/plain');
         document.execCommand('insertText', false, text);
       });
+    }
+
+    /* ---- Leaving a quote ----
+     * The quote block used to hold the caret forever: every Enter added a
+     * new line inside it. Enter on the empty last line now exits the quote
+     * (as in Word), and Backspace at its start removes the quote format.
+     */
+    handleQuoteKeys(e){
+      if(e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+      const sel = window.getSelection();
+      if(!sel || !sel.rangeCount || !sel.isCollapsed) return;
+      const range = sel.getRangeAt(0);
+      const start = range.startContainer;
+      if(!this.editor.contains(start)) return;
+      const startEl = start.nodeType === 1 ? start : start.parentElement;
+      const quote = startEl && startEl.closest ? startEl.closest('blockquote') : null;
+      if(!quote || !this.editor.contains(quote)) return;
+
+      if(e.key === 'Enter' && !e.shiftKey){
+        if(!this.isQuoteTailEmpty(quote, range)) return;
+        e.preventDefault();
+        this.exitQuote(quote);
+      }else if(e.key === 'Backspace'){
+        const before = document.createRange();
+        before.selectNodeContents(quote);
+        before.setEnd(range.startContainer, range.startOffset);
+        if(before.toString().trim()) return;
+        e.preventDefault();
+        document.execCommand('formatBlock', false, 'p');
+        this.updateStats();
+      }
+    }
+    isQuoteTailEmpty(quote, range){
+      const start = range.startContainer;
+      const startEl = start.nodeType === 1 ? start : start.parentElement;
+      let line = startEl && startEl.closest ? startEl.closest('p,div,li,h1,h2,h3,h4') : null;
+      if(!line || !quote.contains(line)) line = quote;
+      if(line === quote) return !quote.textContent.trim();
+      if(line.textContent.trim()) return false;
+      // Only the end of the quote counts: nothing with content may follow.
+      let node = line.nextSibling;
+      while(node){
+        if(node.nodeType === 3 && node.textContent.trim()) return false;
+        if(node.nodeType === 1 && node.tagName !== 'BR' &&
+           (node.textContent.trim() || node.querySelector('br,img,table'))) return false;
+        node = node.nextSibling;
+      }
+      return true;
+    }
+    exitQuote(quote){
+      const p = document.createElement('p');
+      p.appendChild(document.createElement('br'));
+      quote.parentNode.insertBefore(p, quote.nextSibling);
+      const range = document.createRange();
+      range.setStart(p, 0);
+      range.collapse(true);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      this.editor.focus();
+      this.updateStats();
     }
   }
 

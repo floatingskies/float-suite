@@ -73,6 +73,13 @@
     });
   }
 
+  /* Footnote blocks from the current editor carry the class, older saved
+     documents only have an id like "fn-1". Both must export as one line. */
+  function isFootnoteBlock(el){
+    if(!el || !el.classList) return false;
+    return el.classList.contains('footnote-text') || /^fn-\d+$/.test(el.id || '');
+  }
+
   function saveBlob(blob, filename){
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -145,6 +152,16 @@
           y += sliceH;
         }
       }
+      // Page numbers are drawn in the bottom margin of every page.
+      if(opts.pageNumbers){
+        const total = pdf.getNumberOfPages();
+        for(let i = 1; i <= total; i++){
+          pdf.setPage(i);
+          pdf.setFontSize(9);
+          pdf.setTextColor(102, 102, 102);
+          pdf.text(i + ' / ' + total, pageW / 2, pageH - 8, {align:'center'});
+        }
+      }
       pdf.save(sanitizeFilename(filename, 'pdf'));
     });
   }
@@ -191,7 +208,7 @@
     return ensureDocx().then(docx => {
       const {Document, Packer, Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell,
              AlignmentType, BorderStyle, ImageRun, PageBreak, LevelFormat,
-             WidthType, ShadingType, ExternalHyperlink} = docx;
+             WidthType, ShadingType, ExternalHyperlink, Footer, PageNumber} = docx;
 
       const children = [];
 
@@ -291,6 +308,15 @@
             case 'div':
               if(child.classList && child.classList.contains('page-break')){
                 children.push(new Paragraph({children:[new PageBreak()]}));
+              }else if(isFootnoteBlock(child)){
+                // A footnote keeps its number and its text on one line at the
+                // end of the document, instead of splitting the number into a
+                // paragraph of its own in the middle of a page.
+                children.push(new Paragraph({
+                  children: inlineRuns(child, {size:9, color:'444444'}),
+                  spacing:{before:120, after:120},
+                  border:{top:{style:BorderStyle.SINGLE, size:2, color:'999999'}}
+                }));
               }else{
                 walk(child, ctx);
               }
@@ -390,11 +416,24 @@
       }
       walk(rootEl);
 
+      // Real page numbers live in the footer, not in the body text.
+      let footers;
+      if(opts.pageNumbers && Footer && PageNumber){
+        footers = {
+          default: new Footer({
+            children:[new Paragraph({
+              alignment: AlignmentType.CENTER,
+              children:[new TextRun({children:[PageNumber.CURRENT], size:20, color:'666666'})]
+            })]
+          })
+        };
+      }
+
       const doc = new Document({
         creator: author,
         title: title,
         description: opts.description || title,
-        sections:[{properties:{}, children}]
+        sections:[{properties:{}, footers, children}]
       });
 
       return Packer.toBlob(doc).then(blob => {
@@ -486,6 +525,10 @@
     <style:style style:name="Quote" style:family="paragraph">
       <style:paragraph-properties fo:margin-left="1cm" fo:font-style="italic"/>
     </style:style>
+    <style:style style:name="Footnote" style:family="paragraph">
+      <style:paragraph-properties fo:margin-top="0.3cm" fo:border-top="0.5pt solid #999999" fo:padding-top="0.1cm"/>
+      <style:text-properties fo:font-size="9pt" fo:color="#444444"/>
+    </style:style>
     <style:style style:name="PageBreak" style:family="paragraph">
       <style:paragraph-properties fo:break-before="page"/>
     </style:style>
@@ -558,19 +601,21 @@ ${entries}
           case 'blockquote':
             out.push('<text:p text:style-name="Quote">'+inlineODF(child)+'</text:p>');
             break;
+          case 'div':
+            // Page-break markers from the editor become real ODF page breaks
+            if(child.classList && child.classList.contains('page-break')){
+              out.push('<text:p text:style-name="PageBreak"/>');
+            }else if(isFootnoteBlock(child)){
+              out.push('<text:p text:style-name="Footnote">'+inlineODF(child)+'</text:p>');
+            }else{
+              walk(child);
+            }
+            break;
           case 'hr':
             out.push('<text:p text:style-name="Body"/>');
             break;
           case 'br':
             out.push('<text:line-break/>');
-            break;
-          case 'div':
-            // Page-break markers from the editor become real ODF page breaks
-            if(child.classList && child.classList.contains('page-break')){
-              out.push('<text:p text:style-name="PageBreak"/>');
-            }else{
-              walk(child);
-            }
             break;
           case 'img':{
             const ds = child.getAttribute('data-odt-img');
