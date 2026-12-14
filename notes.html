@@ -23,7 +23,7 @@
   }
   .notes-layout{
     display:grid;
-    grid-template-columns:300px 1fr;
+    grid-template-columns:var(--notes-sidebar,300px) 1fr;
     height:calc(100vh - var(--header-h) - var(--menu-h));
     overflow:hidden;
   }
@@ -586,6 +586,15 @@ transition:none;
       if(folderSel && folderSel.value !== a.folder) folderSel.value = a.folder || '';
     }
 
+    /* Obsidian people read and write side by side; Notion people want the
+       page alone. The profile picks the first view of the session. */
+    applyProfileDefaults(profile){
+      const view = profile && profile.defaults && profile.defaults.notesView;
+      if(!view || ['edit','split','preview'].indexOf(view) < 0) return;
+      this.view = view;
+      this.applyView();
+      if(this.activeId) this.renderPreview();
+    }
     applyView(){
       const ed = $('#editors');
       ed.classList.toggle('edit-only', this.view === 'edit');
@@ -1386,6 +1395,9 @@ transition:none;
       $('#view-edit').addEventListener('click', () => { this.view = 'edit'; this.applyView(); this.renderPreview(); });
       $('#view-split').addEventListener('click', () => { this.view = 'split'; this.applyView(); this.renderPreview(); });
       $('#view-preview').addEventListener('click', () => { this.view = 'preview'; this.applyView(); this.renderPreview(); });
+      // A workshop profile can start Notebase in the view the user expects.
+      document.addEventListener('float:profile', e => this.applyProfileDefaults(e.detail.profile));
+      if(window.FloatProfiles) this.applyProfileDefaults(FloatProfiles.get(FloatProfiles.activeId));
 
       $('#exp-md').addEventListener('click', () => this.exportMarkdown());
       $('#exp-txt').addEventListener('click', () => this.exportTxt());

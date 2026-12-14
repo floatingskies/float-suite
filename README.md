@@ -11,8 +11,11 @@ layout preset hooks for the post-5.x adaptive UX.
 Each app has a **Workspace profile** button in the menu bar (or `Ctrl+Shift+P`).
 Photoshop/Photopea and Paint.NET profiles are available in Paint, Illustrator
 and Inkscape in Inkling, Word / Google Docs / LibreOffice Writer in Thesis, and
-Notion / Obsidian in Notebase. A profile changes layout tokens, visible panels
-and shortcut keys. It does not change documents.
+Notion / Obsidian in Notebase. A profile changes the accent colour, the layout
+tokens, the visible panels and the shortcut keys, and it can set a start that
+saves a click: the export format in Thesis (DOCX for Word and Docs, ODT for
+Writer) and the first view in Notebase (editor for Notion, split for Obsidian).
+The profile dialog lists every key it remaps. It does not change documents.
 
 # Issues and documentations
 I have enough time in my hands, since I am finishing high school, and I am doing EAD (Education at Distance), so I have enough time to read issues, and help some people

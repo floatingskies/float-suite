@@ -110,6 +110,7 @@
       'profile.writer':'LibreOffice Writer','profile.writer_desc':'Flat office interface with Writer function-key lists.',
       'profile.notion':'Notion','profile.notion_desc':'Calm rounded workspace with a quiet sidebar and quick search.',
       'profile.obsidian':'Obsidian','profile.obsidian_desc':'Flat note workspace with compact controls and a quick switcher.',
+      'profile.default_export':'Default export','profile.default_view':'Default view','profile.hides':'Hides',
 
       /* ---- Portal specific ---- */
       'portal.tagline':'Create without limits.','portal.subtitle':'Four offline-first tools for academic and creative work.',
@@ -437,6 +438,7 @@
       'profile.writer':'LibreOffice Writer','profile.writer_desc':'Interface plana de escritório, com listas nas teclas de função.',
       'profile.notion':'Notion','profile.notion_desc':'Espaço calmo e arredondado, com barra lateral discreta e busca rápida.',
       'profile.obsidian':'Obsidian','profile.obsidian_desc':'Espaço de notas plano, com controles compactos e troca rápida.',
+      'profile.default_export':'Exportação padrão','profile.default_view':'Vista padrão','profile.hides':'Esconde',
 
       'portal.tagline':'Crie sem limites.','portal.subtitle':'Quatro ferramentas offline para trabalho acadêmico e criativo.',
       'portal.launch':'Abrir o suite','portal.whats_inside':'O que tem dentro',
@@ -759,6 +761,7 @@
       'profile.writer':'LibreOffice Writer','profile.writer_desc':'Interface plana de escritório, com listas nas teclas de função.',
       'profile.notion':'Notion','profile.notion_desc':'Espaço calmo e arredondado, com barra lateral discreta e busca rápida.',
       'profile.obsidian':'Obsidian','profile.obsidian_desc':'Espaço de notas plano, com controles compactos e troca rápida.',
+      'profile.default_export':'Exportação padrão','profile.default_view':'Vista padrão','profile.hides':'Esconde',
 
       'portal.tagline':'Crie sem limites.','portal.subtitle':'Quatro ferramentas offline para trabalho académico e criativo.',
       'portal.launch':'Abrir a suite','portal.whats_inside':'O que está dentro',

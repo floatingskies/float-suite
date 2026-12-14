@@ -535,6 +535,8 @@ html[data-ui-profile="obsidian"] .note-item{box-shadow:none}
 .profile-text{display:flex;flex-direction:column;gap:2px;min-width:0}
 .profile-name{font-family:var(--font-ui);font-weight:700;font-size:12px;text-transform:uppercase}
 .profile-desc{font-size:11px;color:var(--c-muted);line-height:1.45}
+.profile-detail{margin:4px 0 0;padding-left:15px;font-family:var(--font-ui);font-size:10px;color:var(--c-muted);line-height:1.6}
+.profile-detail li::marker{color:var(--c-primary)}
 .profile-panels{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
 .panel-toggle{
   display:flex;align-items:center;gap:8px;cursor:pointer;padding:6px;

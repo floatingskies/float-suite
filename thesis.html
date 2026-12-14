@@ -1561,6 +1561,14 @@ footer .f-section .k{color:var(--c-muted);text-transform:uppercase;letter-spacin
       const row = $('#exp-pagenums-row');
       if(row) row.style.display = supported ? '' : 'none';
     }
+    applyProfileDefaults(profile){
+      const fmt = profile && profile.defaults && profile.defaults.export;
+      const chip = fmt ? $('#export-formats .chip[data-fmt="' + fmt + '"]') : null;
+      if(!chip) return;
+      $$('#export-formats .chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      this.updateExportOptions();
+    }
     doExport(){
       const fmt = $('#export-formats .active').dataset.fmt;
       const name = $('#exp-name').value || 'document';
@@ -1838,6 +1846,10 @@ a{color:#2D7DD2;text-decoration:underline}
         this.updateExportOptions();
       });
       $('#exp-go').addEventListener('click', () => this.doExport());
+      // A workspace profile can preselect the format a newcomer expects
+      // (Word and Docs users mostly want DOCX, Writer users ODT).
+      document.addEventListener('float:profile', e => this.applyProfileDefaults(e.detail.profile));
+      if(window.FloatProfiles) this.applyProfileDefaults(FloatProfiles.get(FloatProfiles.activeId));
 
       // Reference modal
       $$('.ref-tab').forEach(t => t.addEventListener('click', () => {

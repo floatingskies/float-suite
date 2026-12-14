@@ -115,6 +115,20 @@ Rules:
 - Profile shortcuts use `Float.addCommandShortcut`, so they run the same
   commands as menus and the palette. The shortcuts overlay shows them in
   the new **Workspace** group.
+- Each profile sets `--c-primary` to the accent of the app it copies, so a
+  switch is visible at once, not only in the shape of the buttons.
+  `tokensDark` gives a second accent for the dark theme; a MutationObserver
+  on `data-theme` swaps it without a reload, so primary buttons stay
+  readable in both themes.
+- The same tokens set panel widths (`--sidebar-w`, `--right-w`, `--toolbar-w`,
+  `--notes-sidebar`) and `panels` hides the ones the copied app does not have
+  (Docs and Writer have no left pane, Paint.NET has no bottom bar).
+- `defaults` holds the starts that save a click: `export` picks the export
+  format in Thesis (DOCX for Word and Docs, ODT for Writer) and
+  `notesView` picks the first Notebase view (edit for Notion, split for
+  Obsidian). Apps read it from the `float:profile` event.
+- The profile dialog lists the keys, the defaults and the hidden panels of
+  the chosen profile, so the user sees the trade before working.
 
 ## 4. How to extend
 
