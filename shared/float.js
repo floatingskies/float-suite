@@ -383,8 +383,10 @@
           onclick: () => {
             closeAllMenus();
             if(item.cmd){
-              const c = findCommand(item.cmd);
-              if(c){ try{c.run();}catch(e){console.error(e); toast(I18n.t('common.error')+': '+e.message,'danger');} }
+              if(!executeCommand(item.cmd)){
+                const c = findCommand(item.cmd);
+                if(c && c.enabled && !c.enabled()) toast(I18n.t('common.error') + ': ' + item.cmd, 'warn');
+              }
             } else if(item.run){ try{item.run();}catch(e){console.error(e);} }
           }
         }, el('span', {class:'hud-item-label'}, label), el('span', {class:'hud-kbd'}, kbd));

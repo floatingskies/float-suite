@@ -11,10 +11,10 @@
 <link rel="apple-touch-icon" sizes="180x180" href="favicons/float-180.png">
 <link rel="shortcut icon" href="favicons/float.ico">
 <meta name="theme-color" content="#FFDE59">
-<meta name="description" content="Four offline-first tools for academic and creative work. No accounts, no cloud, no tracking.">
-<meta name="author" content="Arik Closs Novais">
+<meta name="description" content="Five offline-first tools for academic and creative work. No accounts, no cloud, no tracking.">
+<meta name="author" content="Ariel &quot;Azzy&quot; Closs Novais">
 <meta property="og:title" content="FLOAT SUITE: Offline-First Creative & Academic Suite">
-<meta property="og:description" content="Three offline-first tools. No accounts, no cloud, no tracking.">
+<meta property="og:description" content="Five offline-first tools. No accounts, no cloud, no tracking.">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="shared/fonts.css">
@@ -57,7 +57,7 @@ main{flex:1;max-width:1180px;margin:0 auto;padding:0 28px;width:100%;position:re
 /* Hero */
 .hero{display:grid;grid-template-columns:1.3fr .9fr;gap:var(--portal-gap);align-items:center;margin:70px 0 90px;position:relative}
 .hero-eyebrow{font-family:var(--font-ui);font-size:12px;color:var(--c-red);letter-spacing:2px;display:flex;align-items:center;gap:8px;margin-bottom:18px;text-transform:uppercase;font-weight:700}
-.hero-eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--c-success)}}
+.hero-eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--c-success)}
 .hero h1{font-size:clamp(3rem,8vw,7rem);margin-bottom:24px;line-height:.95;text-shadow:5px 5px 0 var(--c-surface)}
 [data-theme="dark"] .hero h1{text-shadow:5px 5px 0 rgba(0,0,0,.4)}
 .hero p{font-size:1.1rem;margin-bottom:32px;max-width:520px;line-height:1.7;opacity:.88}
@@ -216,7 +216,7 @@ footer .footer-bottom{max-width:1180px;margin:30px auto 0;padding-top:18px;borde
     <a href="#apps" class="btn btn-ghost btn-sm" data-i18n="portal.apps">Apps</a>
     <a href="#features" class="btn btn-ghost btn-sm" data-i18n="portal.features">Features</a>
     <a href="#changelog" class="btn btn-ghost btn-sm" data-i18n="portal.changelog">What's New</a>
-    <button class="btn btn-ghost btn-sm" id="theme-toggle" title="Theme">
+    <button class="btn btn-ghost btn-sm" id="theme-toggle" title="Theme" aria-label="Toggle theme">
       <i class="fa-solid theme-icon fa-circle-half-stroke"></i>
     </button>
     <select class="hud-lang-select" id="lang-select" aria-label="Language"></select>
@@ -234,7 +234,7 @@ footer .footer-bottom{max-width:1180px;margin:30px auto 0;padding-top:18px;borde
         <span>SUITE 5.4.1 · STABLE</span>
       </div>
       <h1 data-i18n="portal.tagline">CREATE WITHOUT LIMITS.</h1>
-      <p data-i18n="portal.subtitle">Three offline-first tools for academic and creative work.</p>
+      <p data-i18n="portal.subtitle">Five offline-first tools for academic and creative work.</p>
       <div class="hero-ctas">
         <a href="#apps" class="btn btn-primary">
           <i class="fa-solid fa-bolt"></i>
@@ -302,7 +302,7 @@ footer .footer-bottom{max-width:1180px;margin:30px auto 0;padding-top:18px;borde
       <div class="card-body">
         <div class="card-title">
           <span data-i18n="portal.app_inkling_title">Inkling</span>
-          <span class="card-version">v4.0</span>
+          <span class="card-version">v5.4.1</span>
         </div>
         <p class="card-desc" data-i18n="portal.app_inkling_desc">A vector editor with bezier pens, gradients, shape library and clean SVG export.</p>
         <div class="card-tech">
@@ -325,7 +325,7 @@ footer .footer-bottom{max-width:1180px;margin:30px auto 0;padding-top:18px;borde
       <div class="card-body">
         <div class="card-title">
           <span data-i18n="portal.app_thesis_title">Thesis</span>
-          <span class="card-version">v3.0</span>
+          <span class="card-version">v5.4.1</span>
         </div>
         <p class="card-desc" data-i18n="portal.app_thesis_desc">An academic word processor with ABNT, APA and MLA, citation manager and proper PDF/DOCX/ODT export.</p>
         <div class="card-tech">
@@ -465,6 +465,13 @@ footer .footer-bottom{max-width:1180px;margin:30px auto 0;padding-top:18px;borde
     </div>
     <div class="changelog-list">
       <div class="changelog-entry">
+        <span class="changelog-date" data-i18n="portal.changelog_dec2026">December 2026</span>
+        <div class="changelog-content">
+          <h3 data-i18n="portal.changelog_v54_title">Suite 5.4</h3>
+          <p data-i18n="portal.changelog_v54_body">MangoLoops joins the suite. Workspace profiles for Paint, Inkling, Thesis and Notebase. Shared tokens, a command registry, a flat icon set and the same keys in every app.</p>
+        </div>
+      </div>
+      <div class="changelog-entry">
         <span class="changelog-date" data-i18n="portal.changelog_may2025">May 2025</span>
         <div class="changelog-content">
           <h3 data-i18n="portal.changelog_v5_title">Suite 5.0</h3>
@@ -511,7 +518,7 @@ footer .footer-bottom{max-width:1180px;margin:30px auto 0;padding-top:18px;borde
     <div>
       <h4>FLOAT SUITE</h4>
       <p style="font-family:var(--font-ui);font-size:12px;color:#ccc;line-height:1.6" data-i18n="portal.footer_made">Made for academic and creative people.</p>
-      <p style="font-family:var(--font-ui);font-size:11px;color:#888;margin-top:8px">© 2025 Arik Closs Novais. <span data-i18n="portal.footer_rights">All rights reserved.</span></p>
+      <p style="font-family:var(--font-ui);font-size:11px;color:#888;margin-top:8px">© 2026 Ariel "Azzy" Closs Novais. <span data-i18n="portal.footer_rights">All rights reserved.</span></p>
     </div>
     <div>
       <h4 data-i18n="portal.apps">Apps</h4>
@@ -587,6 +594,9 @@ footer .footer-bottom{max-width:1180px;margin:30px auto 0;padding-top:18px;borde
   if(hamburger && navLinks){
     hamburger.addEventListener('click', () => navLinks.classList.toggle('open'));
     navLinks.querySelectorAll('a,button').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+    document.addEventListener('keydown', e => {
+      if(e.key === 'Escape') navLinks.classList.remove('open');
+    });
   }
 
   /* ---- Scroll progress + back to top ---- */

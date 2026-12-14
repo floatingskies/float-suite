@@ -33,14 +33,17 @@
     return true;
   }
 
-  /* Fill [data-suite-version] badges so a version bump is a one-line change. */
+  /* Fill [data-suite-version] badges. An app page shows its own version;
+     the portal and any page without a match show the suite version. */
   function stampVersions(root){
     const scope = root || document;
+    const app = current();
+    const version = app ? app.version : SUITE_VERSION;
     scope.querySelectorAll('[data-suite-version]').forEach(node => {
-      node.textContent = 'v' + SUITE_VERSION;
+      node.textContent = 'v' + version;
     });
     scope.querySelectorAll('[data-suite-version-text]').forEach(node => {
-      node.textContent = SUITE_VERSION;
+      node.textContent = version;
     });
   }
 
