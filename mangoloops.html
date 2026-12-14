@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MangoLoops | Float Suite</title>
+<link rel="icon" type="image/svg+xml" href="favicons/float.svg">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="shared/fonts.css">
+<link rel="stylesheet" href="shared/tokens.css">
+<link rel="stylesheet" href="shared/float.css">
+<style>
+  /* ----- MangoLoops: a dark studio, FL Studio style --------------------- */
+  body{background:#101013;color:#E9E9EE;overflow:hidden}
+  .app-header{background:#18181B;border-bottom:2px solid #000}
+  .app-header .btn{background:#242429;color:#E9E9EE;border:2px solid #000}
+  .app-header .btn:hover{background:#2E2E36}
+  .app-header .btn-primary{background:#F5A623;color:#141416}
+  .app-header .btn-ghost{background:#1F1F24;color:#D7D7DF}
+  .app-brand{color:#B9B9C5}
+
+  .ml-shell{display:flex;flex-direction:column;height:calc(100vh - var(--header-h));min-height:0}
+
+  .ml-transport{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    padding:6px 10px;background:#1B1B1F;border-bottom:2px solid #000;flex-shrink:0;
+  }
+  .ml-transport .tp-group{display:flex;align-items:center;gap:4px;padding:0 8px;border-right:1px solid #2A2A31}
+  .ml-transport .tp-group:last-child{border-right:0}
+  .ml-btn{
+    min-width:34px;height:30px;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    background:#242429;color:#E9E9EE;border:2px solid #000;cursor:pointer;
+    font-family:var(--font-ui);font-size:11px;font-weight:700;padding:0 8px;
+  }
+  .ml-btn:hover{background:#2E2E36}
+  .ml-btn.on{background:#F5A623;color:#141416}
+  .ml-btn.play.on{background:#3DDC84;color:#101013}
+  .ml-btn.rec.on{background:#FF5C5C;color:#fff}
+  .ml-btn:disabled{opacity:.35;cursor:not-allowed}
+  .ml-num{width:56px;height:30px;background:#0C0C0E;color:#F5A623;border:2px solid #000;
+    font-family:var(--font-ui);font-size:13px;font-weight:700;text-align:center}
+  .ml-clock{font-family:var(--font-ui);font-size:16px;font-weight:700;color:#F5A623;
+    background:#0C0C0E;border:2px solid #000;padding:4px 10px;min-width:130px;text-align:center}
+  .ml-label{font-family:var(--font-ui);font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#8A8A96}
+
+  .ml-layout{display:grid;grid-template-columns:200px 1fr 250px;flex:1;min-height:0}
+  .ml-browser{background:#17171A;border-right:2px solid #000;overflow:auto;display:flex;flex-direction:column}
+  .ml-main{display:grid;grid-template-rows:minmax(170px,38%) 1fr;min-height:0;min-width:0}
+  .ml-rack{overflow:auto;background:#121214;border-bottom:2px solid #000;padding:4px}
+  .ml-editor{display:flex;flex-direction:column;min-height:0;min-width:0;background:#121214}
+  .ml-mixer{background:#17171A;border-left:2px solid #000;overflow:auto}
+
+  .ml-panel-head{
+    display:flex;align-items:center;justify-content:space-between;gap:6px;
+    padding:4px 8px;background:#1F1F24;border-bottom:2px solid #000;
+    font-family:var(--font-ui);font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#B9B9C5;
+  }
+  .ml-panel-head .mini{font-size:9px;text-transform:none;letter-spacing:0;color:#8A8A96}
+
+  .ml-group-title{
+    font-family:var(--font-ui);font-size:9px;text-transform:uppercase;letter-spacing:1px;
+    color:#8A8A96;padding:8px 8px 4px;
+  }
+  .ml-pattern-item{
+    display:flex;align-items:center;gap:6px;padding:5px 8px;cursor:pointer;
+    font-family:var(--font-ui);font-size:11px;color:#D7D7DF;border-left:3px solid transparent;
+  }
+  .ml-pattern-item:hover{background:#22222A}
+  .ml-pattern-item.active{background:#2A2118;border-left-color:#F5A623;color:#F5A623;font-weight:700}
+  .ml-pattern-item .len{margin-left:auto;font-size:9px;color:#8A8A96}
+  .ml-instr-list{display:flex;flex-direction:column;gap:2px;padding:0 6px 8px}
+  .ml-instr{
+    display:flex;align-items:center;gap:8px;padding:6px 8px;background:#1D1D22;
+    border:1px solid #000;cursor:pointer;font-family:var(--font-ui);font-size:11px;
+  }
+  .ml-instr:hover{background:#26262E}
+  .ml-dot{width:9px;height:9px;border-radius:50%;background:var(--ch,#F5A623);box-shadow:0 0 6px var(--ch,#F5A623)}
+
+  .ml-chan{
+    display:grid;grid-template-columns:170px 96px 62px auto;gap:6px;align-items:center;
+    padding:4px 6px;border-bottom:1px solid #1F1F25;width:max-content;min-width:100%;
+  }
+  .ml-chan.sel{background:#1D1D24}
+  .ml-chan-name{display:flex;align-items:center;gap:6px;min-width:0}
+  .ml-chan-name .nm{font-family:var(--font-ui);font-size:11px;font-weight:700;color:#E9E9EE;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ml-chan-name .key{font-size:9px;color:#8A8A96}
+  .ml-ms{display:flex;gap:3px}
+  .ml-ms button{width:20px;height:20px;font-size:9px;padding:0;border:1px solid #000;background:#242429;color:#B9B9C5;cursor:pointer}
+  .ml-ms button.on.m{background:#FF5C5C;color:#fff}
+  .ml-ms button.on.s{background:#F5A623;color:#101013}
+  .ml-slider{width:100%;accent-color:#F5A623;height:16px}
+  /* One scroll for the whole rack, not a scrollbar on every channel row. */
+  .ml-steps{display:flex;gap:2px;flex-wrap:nowrap;padding-bottom:2px}
+  .ml-step{
+    width:20px;height:20px;flex:0 0 auto;border:1px solid #000;background:#26262B;cursor:pointer;
+    font-family:var(--font-ui);font-size:8px;color:#6E6E7A;display:flex;align-items:center;justify-content:center;
+  }
+  .ml-step:hover{background:#32323A}
+  .ml-step.beat{background:#1E1E23}
+  .ml-step.on{background:var(--ch,#F5A623);color:#101013;font-weight:700;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35)}
+
+  .ml-roll-tools{display:flex;align-items:center;gap:6px;padding:4px 8px;background:#1B1B1F;border-bottom:1px solid #000;flex-wrap:wrap}
+  .ml-roll-wrap{flex:1;overflow:auto;position:relative;min-height:0;background:#0E0E10}
+  #roll{display:block;cursor:crosshair;image-rendering:pixelated}
+
+  .ml-playlist{display:flex;flex-direction:column;gap:0;flex:1;overflow:auto;min-height:0}
+  .ml-bars{display:flex;gap:2px;padding:6px}
+  .ml-bar{
+    width:44px;min-height:64px;background:#1B1B20;border:1px solid #000;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+    padding:3px 0;font-family:var(--font-ui);font-size:9px;color:#8A8A96;
+  }
+  .ml-bar:hover{background:#24242C}
+  .ml-bar .num{font-size:8px;color:#6E6E7A}
+  .ml-bar .pat{font-size:11px;font-weight:700;color:#F5A623}
+  .ml-bar.filled{background:#2A2118;border-color:#F5A623}
+  .ml-bar.playing{outline:2px solid #3DDC84;outline-offset:-2px}
+
+  .ml-strip{border-bottom:2px solid #000;padding:6px;display:flex;flex-direction:column;gap:5px}
+  .ml-strip .ttl{font-family:var(--font-ui);font-size:10px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+  .ml-strip .row{display:flex;align-items:center;gap:4px;font-family:var(--font-ui);font-size:9px;color:#B9B9C5}
+  .ml-strip .row span{width:38px;color:#8A8A96}
+  .ml-meter{height:8px;background:#0C0C0E;border:1px solid #000;overflow:hidden}
+  .ml-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3DDC84,#F5A623 75%,#FF5C5C)}
+
+  .ml-switch{display:flex;gap:2px}
+  .ml-switch button{padding:3px 7px;font-family:var(--font-ui);font-size:9px;background:#242429;color:#B9B9C5;border:1px solid #000;cursor:pointer}
+  .ml-switch button.on{background:#F5A623;color:#101013;font-weight:700}
+
+  .ml-hint{font-family:var(--font-ui);font-size:9px;color:#6E6E7A;padding:2px 8px}
+  /* Export window, dark like the studio */
+  #modal-export .modal{background:#1B1B1F;color:#E9E9EE;border:2px solid #000}
+  #modal-export .modal-header{background:#242429;border-bottom:2px solid #000}
+  #modal-export .modal-footer{background:#1F1F24;border-top:2px solid #000}
+  .ml-exp-list{display:flex;flex-direction:column;gap:6px}
+  .ml-exp{
+    display:flex;flex-direction:column;gap:2px;text-align:left;padding:9px 10px;
+    background:#22222A;border:2px solid #000;color:#E9E9EE;cursor:pointer;
+  }
+  .ml-exp:hover{background:#2C2C36;border-color:#F5A623}
+  .ml-exp b{font-family:var(--font-ui);font-size:12px;color:#F5A623}
+  .ml-exp span{font-size:11px;color:#B9B9C5}
+  .ml-row-btns{display:flex;gap:4px;align-items:center;flex-wrap:wrap;padding:2px 8px 8px}
+  .ml-row-btns .ml-btn{height:24px;font-size:10px}
+  .ml-empty{padding:16px;font-family:var(--font-ui);font-size:10px;color:#6E6E7A}
+
+  @media(max-width:1100px){
+    .ml-layout{grid-template-columns:0 1fr 0}
+    .ml-browser,.ml-mixer{display:none}
+  }
+  html[data-panel-rack="off"] .ml-main{grid-template-rows:0 1fr}
+  html[data-panel-rack="off"] .ml-rack{display:none}
+  html[data-panel-browser="off"] .ml-browser{display:none}
+  html[data-panel-browser="off"] .ml-layout{grid-template-columns:0 1fr 250px}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-left">
+    <a href="mangoloops.html" class="app-logo" title="MangoLoops" style="background:#F5A623;color:#141416">
+      <i class="fa-solid fa-music" style="font-size:13px;margin-right:5px"></i>
+      MANGOLOOPS
+      <span class="logo-suffix">v1.0</span>
+    </a>
+    <span class="app-brand" style="margin-left:12px;font-size:12px;opacity:.7">Beat making and MIDI editing, offline.</span>
+  </div>
+  <div class="header-right">
+    <button class="btn btn-sm btn-ghost" id="btn-new"><i class="fa-solid fa-file"></i> New</button>
+    <button class="btn btn-sm btn-ghost" id="btn-save"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+    <button class="btn btn-sm btn-ghost" id="btn-open"><i class="fa-solid fa-folder-open"></i> Open</button>
+    <button class="btn btn-sm btn-primary" id="btn-wav"><i class="fa-solid fa-download"></i> Export</button>
+    <button class="btn btn-sm btn-ghost" id="btn-help" title="Keys and help"><i class="fa-solid fa-circle-question"></i></button>
+  </div>
+</header>
+<div id="hud-mount"></div>
+
+<div class="ml-shell">
+
+  <div class="ml-transport">
+    <div class="tp-group">
+      <button class="ml-btn play" id="tp-play" title="Play / pause (Space)"><i class="fa-solid fa-play"></i></button>
+      <button class="ml-btn" id="tp-stop" title="Stop (Space twice)"><i class="fa-solid fa-stop"></i></button>
+      <button class="ml-btn rec" id="tp-rec" title="Metronome"><i class="fa-solid fa-bell"></i></button>
+    </div>
+    <div class="tp-group">
+      <span class="ml-label">BPM</span>
+      <input class="ml-num" id="tp-bpm" type="number" min="40" max="240" step="1" value="120">
+      <span class="ml-label">Swing</span>
+      <input class="ml-num" id="tp-swing" type="number" min="0" max="80" step="5" value="0" style="width:48px">
+    </div>
+    <div class="tp-group">
+      <button class="ml-btn on" id="tp-mode-pattern" title="Pattern mode">PAT</button>
+      <button class="ml-btn" id="tp-mode-song" title="Song mode">SONG</button>
+    </div>
+    <div class="tp-group">
+      <span class="ml-clock" id="tp-clock">001 : 01 : 000</span>
+    </div>
+    <div class="tp-group">
+      <span class="ml-clock" id="tp-info" style="min-width:90px;font-size:12px">Pattern 1</span>
+    </div>
+    <div class="tp-group" style="margin-left:auto">
+      <span class="ml-label">Master</span>
+      <input class="ml-slider" id="tp-master" type="range" min="0" max="100" value="80" style="width:110px">
+      <div class="ml-meter" style="width:70px"><i id="master-meter"></i></div>
+    </div>
+  </div>
+
+  <div class="ml-layout">
+
+    <aside class="ml-browser">
+      <div class="ml-panel-head">Browser <span class="mini" id="proj-name">Untitled</span></div>
+      <div class="ml-group-title">Patterns</div>
+      <div id="pattern-list"></div>
+      <div class="ml-row-btns">
+        <button class="ml-btn" id="pat-dup" title="Copy this pattern">Duplicate</button>
+        <span class="ml-label">Bars</span>
+        <span class="ml-switch" id="pat-bars">
+          <button data-bars="1" class="on">1</button>
+          <button data-bars="2">2</button>
+          <button data-bars="4">4</button>
+        </span>
+      </div>
+      <div class="ml-group-title">Add instrument</div>
+      <div class="ml-instr-list" id="instr-list"></div>
+      <div class="ml-hint">Click a channel name to open it in the piano roll.</div>
+    </aside>
+
+    <main class="ml-main">
+      <section class="ml-rack">
+        <div class="ml-panel-head">
+          Channel rack
+          <span class="mini">16 steps per bar · click a step to add or remove a note</span>
+        </div>
+        <div id="rack"></div>
+      </section>
+
+      <section class="ml-editor">
+        <div class="ml-panel-head">
+          <span>Piano roll / Playlist</span>
+          <span class="ml-switch">
+            <button id="view-roll" class="on">Piano roll</button>
+            <button id="view-list">Playlist</button>
+          </span>
+        </div>
+
+        <div id="editor-roll" style="display:flex;flex-direction:column;flex:1;min-height:0">
+          <div class="ml-roll-tools">
+            <span class="ml-label">Channel</span>
+            <select id="roll-channel" class="ml-btn" style="min-width:120px;height:26px"></select>
+            <span class="ml-label">Snap</span>
+            <select id="roll-snap" class="ml-btn" style="height:26px">
+              <option value="4">1/4</option>
+              <option value="2">1/8</option>
+              <option value="1" selected>1/16</option>
+            </select>
+            <button class="ml-btn" id="roll-humanize" title="Small timing and velocity changes">Humanize</button>
+            <button class="ml-btn" id="roll-clear" title="Delete every note of this channel in the pattern">Clear</button>
+            <span class="ml-hint" id="roll-hint">Click to add · drag to move · right-click to delete</span>
+          </div>
+          <div class="ml-roll-wrap"><canvas id="roll" width="800" height="480"></canvas></div>
+        </div>
+
+        <div id="editor-list" class="ml-playlist" style="display:none">
+          <div class="ml-panel-head" style="border-top:1px solid #000">
+            Song: click a block to select its pattern, right-click to remove it. The + block adds the selected pattern.
+            <span class="ml-switch"><button id="list-clear">Clear</button></span>
+          </div>
+          <div class="ml-bars" id="playlist"></div>
+          <div class="ml-hint" id="song-info">Song is empty: place patterns to build a track.</div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="ml-mixer" id="mixer"></aside>
+
+  </div>
+</div>
+
+<!-- Export window: the formats other DAWs open -->
+<div class="modal-overlay" id="modal-export">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Export</h3>
+      <button class="modal-close" data-close>&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="ml-exp-list">
+        <button class="ml-exp" data-exp="wav"><b>Song WAV</b><span>One audio file of the whole playlist.</span></button>
+        <button class="ml-exp" data-exp="stems"><b>Stems WAV</b><span>One WAV per channel, all starting at bar 1. Import them in any DAW or mixer.</span></button>
+        <button class="ml-exp" data-exp="midi-song"><b>MIDI song</b><span>One track per instrument, with tempo and drum map. Opens in FL Studio, Ableton, Logic, Reaper and more.</span></button>
+        <button class="ml-exp" data-exp="midi-pattern"><b>MIDI pattern</b><span>The current pattern only, as a clip to drag into another project.</span></button>
+        <button class="ml-exp" data-exp="project"><b>Project JSON</b><span>A full backup of channels, patterns and the playlist.</span></button>
+      </div>
+      <p class="ml-hint" style="padding:10px 0 0">
+        MIDI drums follow General MIDI: kick C1, snare D1, hat F#1, clap D#1. 480 ticks per beat.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" data-close>Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="shared/i18n.js"></script>
+<script src="shared/core/core.js"></script>
+<script src="shared/core/prefs.js"></script>
+<script src="shared/core/layout.js"></script>
+<script src="shared/core/profiles.js"></script>
+<script src="shared/core/suite.js"></script>
+<script src="shared/float.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const uid = () => 'c' + Math.random().toString(36).slice(2, 7);
+  const STEPS_PER_BAR = 16;
+  const LOW_PITCH = 36, HIGH_PITCH = 84, ROW_H = 12, STEP_W = 26;
+  const STORE = 'float_mangoloops_project';
+
+  /* ----- Instruments ---------------------------------------------------- */
+  const INSTR = {
+    kick:  {name:'Kick',  type:'drum',    color:'#FF7043'},
+    snare: {name:'Snare', type:'drum',    color:'#FFD54F'},
+    hat:   {name:'Hat',   type:'drum',    color:'#90A4AE'},
+    clap:  {name:'Clap',  type:'drum',    color:'#4DB6AC'},
+    bass:  {name:'Bass',  type:'melodic', color:'#4FC3F7', osc:'sawtooth',  cutoff:1100, attack:.006, decay:.18, sustain:.55, release:.12, pitch:36},
+    keys:  {name:'Keys',  type:'melodic', color:'#F5A623', osc:'triangle',  cutoff:5200, attack:.004, decay:.14, sustain:.40, release:.16, pitch:60},
+    lead:  {name:'Lead',  type:'melodic', color:'#BA68C8', osc:'square',    cutoff:4200, attack:.008, decay:.10, sustain:.65, release:.15, pitch:72, detune:10},
+    pad:   {name:'Pad',   type:'melodic', color:'#81C784', osc:'sawtooth',  cutoff:2400, attack:.28,  decay:.35, sustain:.8,  release:.7,  pitch:60, detune:-9}
+  };
+
+  const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  const noteName = p => NOTE_NAMES[((p % 12) + 12) % 12] + (Math.floor(p / 12) - 1);
+
+  /* ----- Project state -------------------------------------------------- */
+  function blankProject(){
+    const mk = (instr, extra) => Object.assign({
+      id: uid(), instr, name: INSTR[instr].name, vol: 0.8, pan: 0,
+      mute: false, solo: false, delay: 0.05, reverb: 0.06, pitch: INSTR[instr].pitch || 60
+    }, extra || {});
+    return {
+      name: 'Untitled',
+      bpm: 120,
+      swing: 0,
+      master: 0.8,
+      pattern: 0,
+      mode: 'pattern',
+      metronome: false,
+      channels: [mk('kick'), mk('snare'), mk('hat'), mk('bass')],
+      patterns: [
+        {bars:1, notes:[]},
+        {bars:1, notes:[]}
+      ],
+      /* The playlist is a list of blocks. A block takes as many bars as its
+         pattern, so a 2-bar pattern fills 2 bars of the song. */
+      song: [{pattern:0}, {pattern:0}, {pattern:0}, {pattern:0}, {pattern:1}, {pattern:1}]
+    };
+  }
+
+  function demoProject(){
+    const p = blankProject();
+    const [kick, snare, hat, bass] = p.channels;
+    const pat = p.patterns[0];
+    const add = (ch, step, pitch, len, vel) => pat.notes.push({ch: ch.id, step, pitch, len, vel: vel || 0.9});
+    [0, 4, 8, 12].forEach(s => add(kick, s, 60, 1, 1));
+    [4, 12].forEach(s => add(snare, s, 60, 1, 0.85));
+    [0, 2, 4, 6, 8, 10, 12, 14].forEach(s => add(hat, s, 60, 1, s % 4 === 0 ? 0.9 : 0.6));
+    [0, 3, 6, 8, 11, 14].forEach((s, i) => add(bass, s, 36 + [0, 0, 3, 5, 5, 3][i], 2, 0.9));
+    p.patterns[1].notes = pat.notes.map(n => Object.assign({}, n, {step: n.step}));
+    p.patterns[1].notes.push({ch: bass.id, step: 13, pitch: 43, len: 2, vel: 0.8});
+    p.song = [{pattern:0}, {pattern:0}, {pattern:0}, {pattern:0}, {pattern:1}, {pattern:1}, {pattern:0}, {pattern:0}];
+    p.name = 'Mango demo';
+    return p;
+  }
+
+  let project = null;
+  const ui = {
+    view: 'roll',
+    rollChannel: null,
+    snap: 1,
+    selectedNote: null,
+    hit: null
+  };
+
+  const pattern = () => project.patterns[project.pattern];
+  const melodicChannels = () => project.channels.filter(c => INSTR[c.instr].type === 'melodic');
+  const channelById = id => project.channels.find(c => c.id === id);
+
+  /* ----- Audio engine --------------------------------------------------- */
+  let audio = null;       // { ctx, master, meter, channel(id) }
+  let playTimer = null;
+  let nextStepTime = 0;
+  let absStep = 0;
+  let isPlaying = false;
+  const noiseCache = new WeakMap();
+
+  function noiseBuffer(ctx, seconds){
+    let byCtx = noiseCache.get(ctx);
+    if(!byCtx){ byCtx = {}; noiseCache.set(ctx, byCtx); }
+    if(byCtx[seconds]) return byCtx[seconds];
+    const len = Math.floor(ctx.sampleRate * seconds);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for(let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    byCtx[seconds] = buf;
+    return buf;
+  }
+  function impulse(ctx, seconds, decay){
+    const len = Math.floor(ctx.sampleRate * seconds);
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for(let c = 0; c < 2; c++){
+      const data = buf.getChannelData(c);
+      for(let i = 0; i < len; i++){
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+      }
+    }
+    return buf;
+  }
+
+  function createEngine(ctx, out){
+    const master = ctx.createGain();
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -10; comp.ratio.value = 3; comp.attack.value = 0.004; comp.release.value = 0.2;
+    master.connect(comp); comp.connect(out);
+
+    const delayIn = ctx.createGain();
+    const delay = ctx.createDelay(2);
+    delay.delayTime.value = 0.28;
+    const fb = ctx.createGain(); fb.gain.value = 0.32;
+    const delayOut = ctx.createGain(); delayOut.gain.value = 0.55;
+    delayIn.connect(delay); delay.connect(fb); fb.connect(delay);
+    delay.connect(delayOut); delayOut.connect(master);
+
+    const revIn = ctx.createGain();
+    const conv = ctx.createConvolver();
+    conv.buffer = impulse(ctx, 1.8, 2.6);
+    const revOut = ctx.createGain(); revOut.gain.value = 0.7;
+    revIn.connect(conv); conv.connect(revOut); revOut.connect(master);
+
+    const nodes = new Map();
+    function channel(id){
+      if(nodes.has(id)) return nodes.get(id);
+      const ch = channelById(id);
+      const input = ctx.createGain();
+      const pan = ctx.createStereoPanner();
+      const filt = ctx.createBiquadFilter();
+      filt.type = 'lowpass'; filt.frequency.value = 20000;
+      input.connect(pan); pan.connect(filt); filt.connect(master);
+      const sd = ctx.createGain(); sd.gain.value = ch ? ch.delay : 0;
+      filt.connect(sd); sd.connect(delayIn);
+      const sr = ctx.createGain(); sr.gain.value = ch ? ch.reverb : 0;
+      filt.connect(sr); sr.connect(revIn);
+      const node = {input, pan, filt, sd, sr};
+      nodes.set(id, node);
+      return node;
+    }
+    return {ctx, master, channel};
+  }
+
+  function anySolo(){ return project.channels.some(c => c.solo); }
+  function channelLevel(ch){
+    if(ch.mute) return 0;
+    if(anySolo() && !ch.solo) return 0;
+    return ch.vol;
+  }
+
+  function playDrum(ctx, dest, instr, when, vel){
+    const g = ctx.createGain();
+    g.connect(dest);
+    if(instr === 'kick'){
+      const o = ctx.createOscillator(), env = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(140, when);
+      o.frequency.exponentialRampToValueAtTime(44, when + 0.12);
+      env.gain.setValueAtTime(0.0001, when);
+      env.gain.exponentialRampToValueAtTime(vel, when + 0.005);
+      env.gain.exponentialRampToValueAtTime(0.0001, when + 0.42);
+      o.connect(env); env.connect(g);
+      o.start(when); o.stop(when + 0.45);
+      return;
+    }
+    if(instr === 'snare' || instr === 'clap'){
+      const src = ctx.createBufferSource(); src.buffer = noiseBuffer(ctx, 0.35);
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = instr === 'snare' ? 1900 : 1300; bp.Q.value = 1.1;
+      const env = ctx.createGain();
+      const len = instr === 'snare' ? 0.19 : 0.24;
+      env.gain.setValueAtTime(vel, when);
+      env.gain.exponentialRampToValueAtTime(0.0001, when + len);
+      src.connect(bp); bp.connect(env); env.connect(g);
+      src.start(when); src.stop(when + len + 0.05);
+      if(instr === 'snare'){
+        const o = ctx.createOscillator(), oe = ctx.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(190, when);
+        oe.gain.setValueAtTime(vel * 0.5, when);
+        oe.gain.exponentialRampToValueAtTime(0.0001, when + 0.12);
+        o.connect(oe); oe.connect(g);
+        o.start(when); o.stop(when + 0.14);
+      }
+      return;
+    }
+    // hat
+    const src = ctx.createBufferSource(); src.buffer = noiseBuffer(ctx, 0.1);
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7000;
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(vel * 0.6, when);
+    env.gain.exponentialRampToValueAtTime(0.0001, when + 0.06);
+    src.connect(hp); hp.connect(env); env.connect(g);
+    src.start(when); src.stop(when + 0.09);
+  }
+
+  function playTone(ctx, dest, instr, when, dur, pitch, vel){
+    const cfg = INSTR[instr] || INSTR.keys;
+    const freq = 440 * Math.pow(2, (pitch - 69) / 12);
+    const osc = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const filt = ctx.createBiquadFilter();
+    const env = ctx.createGain();
+    osc.type = cfg.osc || 'triangle';
+    osc2.type = 'sine';
+    osc.frequency.value = freq;
+    osc2.frequency.value = freq;
+    osc.detune.value = cfg.detune ? cfg.detune : 0;
+    osc2.detune.value = cfg.detune ? -cfg.detune : 6;
+    filt.type = 'lowpass';
+    filt.Q.value = 1.2;
+    filt.frequency.setValueAtTime(Math.min(cfg.cutoff || 4000, ctx.sampleRate / 2 - 100), when);
+    filt.frequency.exponentialRampToValueAtTime(Math.max(220, (cfg.cutoff || 4000) * 0.35), when + Math.max(0.05, dur));
+    const peak = Math.max(0.0002, vel * 0.32);
+    const a = cfg.attack || 0.005, d = cfg.decay || 0.15, s = cfg.sustain == null ? 0.5 : cfg.sustain;
+    const sus = Math.max(0.0002, peak * s);
+    env.gain.setValueAtTime(0.0001, when);
+    env.gain.linearRampToValueAtTime(peak, when + a);
+    env.gain.linearRampToValueAtTime(sus, when + a + d);
+    env.gain.setValueAtTime(sus, when + Math.max(a + d, dur));
+    env.gain.exponentialRampToValueAtTime(0.0001, when + Math.max(a + d, dur) + (cfg.release || 0.15));
+    osc.connect(filt); osc2.connect(filt); filt.connect(env); env.connect(dest);
+    const stop = when + Math.max(a + d, dur) + (cfg.release || 0.15) + 0.02;
+    osc.start(when); osc2.start(when);
+    osc.stop(stop); osc2.stop(stop);
+  }
+
+  function playChannelVoice(ctx, eng, note, when, stepDur){
+    const ch = channelById(note.ch);
+    if(!ch) return;
+    const node = eng.channel(ch.id);
+    node.input.gain.value = channelLevel(ch);
+    node.pan.pan.value = ch.pan;
+    const cfg = INSTR[ch.instr];
+    const vel = clamp(note.vel == null ? 0.9 : note.vel, 0.05, 1);
+    if(cfg.type === 'drum') playDrum(ctx, node.input, ch.instr, when, vel);
+    else playTone(ctx, node.input, ch.instr, when, Math.max(0.03, note.len * stepDur), note.pitch, vel);
+  }
+
+  function metronomeClick(ctx, dest, when, accent){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'square'; o.frequency.value = accent ? 1800 : 1200;
+    g.gain.setValueAtTime(accent ? 0.12 : 0.07, when);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + 0.05);
+    o.connect(g); g.connect(dest); o.start(when); o.stop(when + 0.06);
+  }
+
+  function stepDuration(){ return 60 / project.bpm / 4; }
+
+  /* One entry per bar of the song. A 2-bar pattern gives two entries with
+     offset 0 and 1, so the whole pattern plays and the next block waits. */
+  function songTimeline(){
+    const out = [];
+    let bar = 0;
+    project.song.forEach(block => {
+      const pat = block && project.patterns[block.pattern];
+      if(!pat) return;
+      for(let k = 0; k < pat.bars; k++) out.push({bar: bar + k, pattern: block.pattern, offset: k});
+      bar += pat.bars;
+    });
+    return out;
+  }
+
+  function patternAt(absStepIndex){
+    if(project.mode === 'pattern') return {pat: pattern(), within: absStepIndex % (pattern().bars * STEPS_PER_BAR)};
+    const bar = Math.floor(absStepIndex / STEPS_PER_BAR);
+    const entry = songTimeline()[bar];
+    if(!entry) return null;
+    const pat = project.patterns[entry.pattern];
+    if(!pat) return null;
+    return {pat, within: entry.offset * STEPS_PER_BAR + (absStepIndex % STEPS_PER_BAR)};
+  }
+
+  function scheduleStep(eng, stepIndex, when, onlyChannel){
+    const stepDur = stepDuration();
+    const hit = patternAt(stepIndex);
+    if(!hit) return;
+    const swing = (project.swing / 100) * stepDur * 0.4;
+    const swingOffset = (hit.within % 2 === 1) ? swing : 0;
+    hit.pat.notes.forEach(n => {
+      if(n.step !== hit.within) return;
+      if(onlyChannel && n.ch !== onlyChannel) return;
+      playChannelVoice(eng.ctx, eng, n, when + swingOffset, stepDur);
+    });
+    if(!onlyChannel && project.metronome && hit.within % 4 === 0){
+      metronomeClick(eng.ctx, eng.master, when, hit.within === 0);
+    }
+  }
+
+  function ensureAudio(){
+    if(audio) return audio;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx) throw new Error('Web Audio is not available in this browser');
+    const ctx = new Ctx();
+    audio = createEngine(ctx, ctx.destination);
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 512;
+    audio.master.connect(analyser);
+    audio.analyser = analyser;
+    return audio;
+  }
+
+  function startPlay(){
+    if(isPlaying) return;
+    ensureAudio();
+    if(audio.ctx.state === 'suspended') audio.ctx.resume();
+    isPlaying = true;
+    absStep = 0;
+    nextStepTime = audio.ctx.currentTime + 0.08;
+    $('#tp-play').classList.add('on');
+    $('#tp-play').innerHTML = '<i class="fa-solid fa-pause"></i>';
+    playTimer = setInterval(scheduler, 25);
+    requestAnimationFrame(drawLoop);
+  }
+  function stopPlay(){
+    isPlaying = false;
+    if(playTimer) clearInterval(playTimer);
+    playTimer = null;
+    absStep = 0;
+    $('#tp-play').classList.remove('on');
+    $('#tp-play').innerHTML = '<i class="fa-solid fa-play"></i>';
+    updateClock(0);
+  }
+  function togglePlay(){ isPlaying ? stopPlay() : startPlay(); }
+
+  function scheduler(){
+    if(!isPlaying || !audio) return;
+    const ctx = audio.ctx;
+    while(nextStepTime < ctx.currentTime + 0.15){
+      scheduleStep(audio, absStep, nextStepTime);
+      nextStepTime += stepDuration();
+      absStep++;
+    }
+    updateClock(absStep);
+  }
+
+  function updateClock(step){
+    const bar = Math.floor(step / STEPS_PER_BAR) + 1;
+    const beat = Math.floor((step % STEPS_PER_BAR) / 4) + 1;
+    const tick = (step % 4) * 240;
+    const clock = $('#tp-clock');
+    if(clock) clock.textContent = String(bar).padStart(3, '0') + ' : ' + String(beat).padStart(2, '0') + ' : ' + String(tick).padStart(3, '0');
+    const playingBar = Math.floor(step / STEPS_PER_BAR);
+    $$('.ml-bar').forEach(el => {
+      const from = Number(el.dataset.bar);
+      const to = Number(el.dataset.end);
+      const on = isPlaying && project.mode === 'song' && !isNaN(from) && playingBar >= from && playingBar < to;
+      el.classList.toggle('playing', on);
+    });
+  }
+
+  /* ----- Undo and redo -------------------------------------------------- */
+  const history = [];
+  const future = [];
+  function snapshot(){
+    history.push(JSON.stringify(project));
+    if(history.length > 60) history.shift();
+    future.length = 0;
+  }
+  function undo(){
+    if(!history.length) return;
+    future.push(JSON.stringify(project));
+    setProject(JSON.parse(history.pop()));
+    toast('Undo', 'info', 900);
+  }
+  function redo(){
+    if(!future.length) return;
+    history.push(JSON.stringify(project));
+    setProject(JSON.parse(future.pop()));
+    toast('Redo', 'info', 900);
+  }
+
+  /* ----- Rendering: browser, rack, mixer -------------------------------- */
+  function renderPatternList(){
+    const list = $('#pattern-list');
+    list.innerHTML = '';
+    project.patterns.forEach((p, i) => {
+      const row = document.createElement('div');
+      row.className = 'ml-pattern-item' + (i === project.pattern ? ' active' : '');
+      row.innerHTML = '<span>' + (i + 1) + '. Pattern ' + (i + 1) + '</span>' +
+        '<span class="len">' + p.bars + ' bar' + (p.bars > 1 ? 's' : '') + '</span>';
+      row.addEventListener('click', () => {
+        project.pattern = i;
+        renderPatternList(); renderRack(); drawRoll(); syncBarsButtons();
+        $('#tp-info').textContent = 'Pattern ' + (i + 1);
+      });
+      list.appendChild(row);
+    });
+    const add = document.createElement('div');
+    add.className = 'ml-pattern-item';
+    add.innerHTML = '<span><i class="fa-solid fa-plus"></i> New pattern</span>';
+    add.addEventListener('click', () => {
+      snapshot();
+      project.patterns.push({bars: 1, notes: []});
+      project.pattern = project.patterns.length - 1;
+      renderPatternList(); renderRack(); drawRoll(); syncBarsButtons(); saveLocal();
+    });
+    list.appendChild(add);
+    $('#proj-name').textContent = project.name;
+  }
+
+  function renderInstrList(){
+    const list = $('#instr-list');
+    list.innerHTML = '';
+    Object.keys(INSTR).forEach(key => {
+      const cfg = INSTR[key];
+      const row = document.createElement('div');
+      row.className = 'ml-instr';
+      row.innerHTML = '<span class="ml-dot" style="--ch:' + cfg.color + '"></span>' + cfg.name;
+      row.addEventListener('click', () => addChannel(key));
+      list.appendChild(row);
+    });
+  }
+
+  function syncBarsButtons(){
+    const bars = pattern().bars;
+    $$('#pat-bars button').forEach(b => b.classList.toggle('on', Number(b.dataset.bars) === bars));
+  }
+
+  function setPatternBars(n){
+    snapshot();
+    const p = pattern();
+    p.bars = n;
+    p.notes = p.notes.filter(note => note.step < n * STEPS_PER_BAR);
+    renderPatternList(); renderRack(); drawRoll(); renderPlaylist(); syncBarsButtons();
+    scrollRollToNotes(); saveLocal();
+  }
+
+  function duplicatePattern(){
+    snapshot();
+    const copy = JSON.parse(JSON.stringify(pattern()));
+    project.patterns.push(copy);
+    project.pattern = project.patterns.length - 1;
+    renderPatternList(); renderRack(); drawRoll(); syncBarsButtons(); saveLocal();
+    toast('Pattern duplicated', 'success', 1200);
+  }
+
+  function addChannel(instr){
+    snapshot();
+    const cfg = INSTR[instr];
+    let n = 1;
+    while(project.channels.some(c => c.name === cfg.name + ' ' + n)) n++;
+    project.channels.push({
+      id: uid(), instr, name: cfg.name + ' ' + n, vol: 0.8, pan: 0,
+      mute: false, solo: false, delay: 0.05, reverb: 0.06, pitch: cfg.pitch || 60
+    });
+    renderRack(); renderMixer(); saveLocal();
+    toast(cfg.name + ' added', 'success', 1200);
+  }
+
+  function renderRack(){
+    const rack = $('#rack');
+    rack.innerHTML = '';
+    const steps = pattern().bars * STEPS_PER_BAR;
+    project.channels.forEach(ch => {
+      const cfg = INSTR[ch.instr];
+      const row = document.createElement('div');
+      row.className = 'ml-chan' + (ui.rollChannel === ch.id ? ' sel' : '');
+      row.style.setProperty('--ch', cfg.color);
+
+      const name = document.createElement('div');
+      name.className = 'ml-chan-name';
+      name.innerHTML = '<span class="ml-dot" style="--ch:' + cfg.color + '"></span>' +
+        '<span class="nm">' + ch.name + '</span>' +
+        (ui.rollChannel === ch.id ? '<span class="key">◀</span>' : '');
+      name.style.cursor = 'pointer';
+      name.addEventListener('click', () => { setRollChannel(ch.id); });
+
+      const volWrap = document.createElement('div');
+      volWrap.style.display = 'flex';
+      volWrap.style.alignItems = 'center';
+      volWrap.style.gap = '4px';
+      const vol = document.createElement('input');
+      vol.type = 'range'; vol.min = '0'; vol.max = '100'; vol.value = Math.round(ch.vol * 100);
+      vol.className = 'ml-slider';
+      vol.addEventListener('input', () => {
+        ch.vol = Number(vol.value) / 100;
+        if(audio) audio.channel(ch.id).input.gain.value = channelLevel(ch);
+        saveLocal();
+      });
+      volWrap.appendChild(vol);
+
+      const ms = document.createElement('div');
+      ms.className = 'ml-ms';
+      const m = document.createElement('button'); m.textContent = 'M';
+      m.className = ch.mute ? 'on m' : '';
+      m.addEventListener('click', () => {
+        ch.mute = !ch.mute; m.className = ch.mute ? 'on m' : '';
+        if(audio) audio.channel(ch.id).input.gain.value = channelLevel(ch);
+        saveLocal();
+      });
+      const s = document.createElement('button'); s.textContent = 'S';
+      s.className = ch.solo ? 'on s' : '';
+      s.addEventListener('click', () => {
+        ch.solo = !ch.solo; s.className = ch.solo ? 'on s' : '';
+        project.channels.forEach(c => { if(audio) audio.channel(c.id).input.gain.value = channelLevel(c); });
+        saveLocal();
+      });
+      ms.appendChild(m); ms.appendChild(s);
+
+      const stepWrap = document.createElement('div');
+      stepWrap.className = 'ml-steps';
+      for(let i = 0; i < steps; i++){
+        const b = document.createElement('button');
+        const on = pattern().notes.some(n => n.ch === ch.id && n.step === i);
+        b.className = 'ml-step' + (on ? ' on' : '') + (i % 4 === 0 ? ' beat' : '');
+        b.dataset.step = String(i);
+        b.title = 'Step ' + (i + 1);
+        b.addEventListener('click', () => toggleStep(ch, i));
+        stepWrap.appendChild(b);
+      }
+
+      row.appendChild(name); row.appendChild(volWrap); row.appendChild(ms); row.appendChild(stepWrap);
+      rack.appendChild(row);
+    });
+  }
+
+  function toggleStep(ch, step){
+    snapshot();
+    const notes = pattern().notes;
+    const idx = notes.findIndex(n => n.ch === ch.id && n.step === step);
+    if(idx >= 0) notes.splice(idx, 1);
+    else notes.push({ch: ch.id, step, pitch: ch.pitch, len: 1, vel: 0.9});
+    renderRack(); drawRoll(); saveLocal();
+  }
+
+  function renderMixer(){
+    const mix = $('#mixer');
+    mix.innerHTML = '<div class="ml-panel-head">Mixer</div>';
+    project.channels.forEach(ch => {
+      const cfg = INSTR[ch.instr];
+      const strip = document.createElement('div');
+      strip.className = 'ml-strip';
+      const ttl = document.createElement('div');
+      ttl.className = 'ttl';
+      ttl.innerHTML = '<span style="color:' + cfg.color + '">' + ch.name + '</span>';
+      strip.appendChild(ttl);
+
+      const rowVol = document.createElement('div');
+      rowVol.className = 'row';
+      rowVol.innerHTML = '<span>Vol</span>';
+      const v = document.createElement('input');
+      v.type = 'range'; v.min = 0; v.max = 100; v.value = Math.round(ch.vol * 100); v.className = 'ml-slider';
+      v.addEventListener('input', () => { ch.vol = Number(v.value) / 100; if(audio) audio.channel(ch.id).input.gain.value = channelLevel(ch); saveLocal(); });
+      rowVol.appendChild(v);
+      strip.appendChild(rowVol);
+
+      const rowPan = document.createElement('div');
+      rowPan.className = 'row';
+      rowPan.innerHTML = '<span>Pan</span>';
+      const p = document.createElement('input');
+      p.type = 'range'; p.min = -100; p.max = 100; p.value = Math.round(ch.pan * 100); p.className = 'ml-slider';
+      p.addEventListener('input', () => { ch.pan = Number(p.value) / 100; if(audio) audio.channel(ch.id).pan.pan.value = ch.pan; saveLocal(); });
+      rowPan.appendChild(p);
+      strip.appendChild(rowPan);
+
+      const rowSend = document.createElement('div');
+      rowSend.className = 'row';
+      rowSend.innerHTML = '<span>FX</span>';
+      const d = document.createElement('input');
+      d.type = 'range'; d.min = 0; d.max = 100; d.value = Math.round(ch.delay * 100); d.className = 'ml-slider';
+      d.title = 'Delay send';
+      d.addEventListener('input', () => { ch.delay = Number(d.value) / 100; if(audio) audio.channel(ch.id).sd.gain.value = ch.delay; saveLocal(); });
+      const r = document.createElement('input');
+      r.type = 'range'; r.min = 0; r.max = 100; r.value = Math.round(ch.reverb * 100); r.className = 'ml-slider';
+      r.title = 'Reverb send';
+      r.addEventListener('input', () => { ch.reverb = Number(r.value) / 100; if(audio) audio.channel(ch.id).sr.gain.value = ch.reverb; saveLocal(); });
+      rowSend.appendChild(d); rowSend.appendChild(r);
+      strip.appendChild(rowSend);
+
+      mix.appendChild(strip);
+    });
+  }
+
+  /* ----- Piano roll ----------------------------------------------------- */
+  function setRollChannel(id){
+    ui.rollChannel = id;
+    const sel = $('#roll-channel');
+    if(sel) sel.value = id;
+    renderRack();
+    drawRoll();
+    scrollRollToNotes();
+  }
+
+  /* The roll holds five octaves. Open it where the channel plays, not on an
+     empty top row. */
+  function scrollRollToNotes(){
+    const wrap = $('.ml-roll-wrap');
+    if(!wrap) return;
+    const notes = pattern().notes.filter(n => n.ch === ui.rollChannel);
+    const pitch = notes.length
+      ? notes.reduce((sum, n) => sum + n.pitch, 0) / notes.length
+      : 60;
+    const y = (HIGH_PITCH - pitch) * ROW_H;
+    wrap.scrollTop = Math.max(0, y - wrap.clientHeight / 2);
+  }
+
+  function rollMetrics(){
+    const p = pattern();
+    const width = p.bars * STEPS_PER_BAR * STEP_W;
+    const height = (HIGH_PITCH - LOW_PITCH + 1) * ROW_H;
+    return {width, height, steps: p.bars * STEPS_PER_BAR};
+  }
+
+  function drawRoll(){
+    const canvas = $('#roll');
+    if(!canvas) return;
+    const m = rollMetrics();
+    if(canvas.width !== m.width) canvas.width = m.width;
+    if(canvas.height !== m.height) canvas.height = m.height;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, m.width, m.height);
+    ctx.fillStyle = '#121214'; ctx.fillRect(0, 0, m.width, m.height);
+
+    for(let p = HIGH_PITCH; p >= LOW_PITCH; p--){
+      const y = (HIGH_PITCH - p) * ROW_H;
+      const black = [1, 3, 6, 8, 10].indexOf(((p % 12) + 12) % 12) >= 0;
+      ctx.fillStyle = black ? '#17171A' : '#1D1D22';
+      ctx.fillRect(0, y, m.width, ROW_H);
+      if(((p % 12) + 12) % 12 === 0){
+        ctx.fillStyle = '#2C2C34';
+        ctx.fillRect(0, y + ROW_H - 1, m.width, 1);
+      }
+    }
+    for(let s = 0; s <= m.steps; s++){
+      const x = s * STEP_W;
+      const beat = s % 4 === 0;
+      ctx.fillStyle = beat ? 'rgba(245,166,35,.35)' : 'rgba(255,255,255,.05)';
+      ctx.fillRect(x, 0, beat ? 2 : 1, m.height);
+      if(beat){
+        ctx.fillStyle = '#7B7B88';
+        ctx.font = '9px monospace';
+        ctx.fillText(String(Math.floor(s / 4) + 1), x + 4, 10);
+      }
+    }
+
+    const chId = ui.rollChannel;
+    pattern().notes.filter(n => n.ch === chId).forEach(n => {
+      const ch = channelById(n.ch);
+      const color = ch ? INSTR[ch.instr].color : '#F5A623';
+      const x = n.step * STEP_W + 1;
+      const y = (HIGH_PITCH - n.pitch) * ROW_H + 1;
+      const w = Math.max(3, n.len * STEP_W - 2);
+      const h = ROW_H - 2;
+      ctx.globalAlpha = clamp(n.vel == null ? 0.9 : n.vel, 0.25, 1);
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w, h);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = 'rgba(0,0,0,.55)';
+      ctx.fillRect(x + w - 3, y, 3, h);
+      ctx.fillStyle = '#101013';
+      ctx.font = '9px monospace';
+      if(w > 34) ctx.fillText(noteName(n.pitch), x + 3, y + h - 3);
+    });
+
+    if(isPlaying && project.mode === 'pattern'){
+      const pos = (absStep % (pattern().bars * STEPS_PER_BAR)) * STEP_W;
+      ctx.fillStyle = 'rgba(61,220,132,.9)';
+      ctx.fillRect(pos, 0, 2, m.height);
+    }
+  }
+
+  function drawLoop(){
+    if(!isPlaying) { drawRoll(); return; }
+    drawRoll();
+    requestAnimationFrame(() => { if(isPlaying) drawLoop(); });
+  }
+
+  function rollPos(ev){
+    const canvas = $('#roll');
+    const r = canvas.getBoundingClientRect();
+    const x = ev.clientX - r.left;
+    const y = ev.clientY - r.top;
+    return {
+      x, y,
+      step: Math.floor(x / STEP_W),
+      pitch: HIGH_PITCH - Math.floor(y / ROW_H)
+    };
+  }
+  function noteAt(pos){
+    const chId = ui.rollChannel;
+    return pattern().notes.find(n => n.ch === chId && n.pitch === pos.pitch &&
+      pos.step >= n.step && pos.step < n.step + n.len) || null;
+  }
+
+  function previewNote(pitch){
+    if(!audio) return;
+    const ch = channelById(ui.rollChannel);
+    const instr = ch && INSTR[ch.instr] && INSTR[ch.instr].type === 'melodic' ? ch.instr : 'keys';
+    playTone(audio.ctx, audio.channel(ui.rollChannel).input, instr, audio.ctx.currentTime + 0.01, 0.25, pitch, 0.8);
+  }
+
+  function bindRoll(){
+    const canvas = $('#roll');
+    canvas.addEventListener('contextmenu', e => {
+      e.preventDefault();
+      const note = noteAt(rollPos(e));
+      if(note){
+              snapshot();
+        const notes = pattern().notes;
+        notes.splice(notes.indexOf(note), 1);
+        renderRack(); drawRoll(); saveLocal();
+      }
+    });
+    canvas.addEventListener('pointerdown', e => {
+      if(e.button !== 0) return;
+      const pos = rollPos(e);
+      if(pos.pitch < LOW_PITCH || pos.pitch > HIGH_PITCH) return;
+      const note = noteAt(pos);
+      if(note && e.altKey){
+        snapshot();
+        note.vel = note.vel > 0.75 ? 0.55 : 1;
+        drawRoll(); saveLocal();
+        return;
+      }
+      ensureAudio();
+      snapshot();
+      if(note){
+        const nearEnd = (pos.step - note.step) >= note.len - 1;
+        ui.hit = {note, mode: nearEnd ? 'resize' : 'move', startStep: note.step, startPitch: note.pitch, grab: pos.step};
+        previewNote(note.pitch);
+      }else{
+        const snap = Number($('#roll-snap').value) || 1;
+        const step = Math.floor(pos.step / snap) * snap;
+        const fresh = {ch: ui.rollChannel, step, pitch: pos.pitch, len: snap, vel: 0.9};
+        pattern().notes.push(fresh);
+        ui.hit = {note: fresh, mode: 'resize', startStep: step, startPitch: pos.pitch, grab: step};
+        previewNote(fresh.pitch);
+        renderRack();
+      }
+      drawRoll();
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', e => {
+      if(!ui.hit){
+        const pos = rollPos(e);
+        ui.hoverNote = noteAt(pos);
+        return;
+      }
+      const pos = rollPos(e);
+      const n = ui.hit.note;
+      if(ui.hit.mode === 'move'){
+        n.step = Math.max(0, ui.hit.startStep + (pos.step - ui.hit.grab));
+        n.pitch = clamp(pos.pitch, LOW_PITCH, HIGH_PITCH);
+      }else{
+        n.len = Math.max(1, pos.step - n.step + 1);
+      }
+      drawRoll();
+    });
+    canvas.addEventListener('pointerup', () => {
+      if(ui.hit){ ui.hit = null; renderRack(); saveLocal(); }
+    });
+  }
+
+  /* ----- Playlist ------------------------------------------------------- */
+  function renderPlaylist(){
+    const wrap = $('#playlist');
+    wrap.innerHTML = '';
+    let bar = 0;
+    project.song.forEach((block, i) => {
+      const pat = project.patterns[block.pattern];
+      if(!pat) return;
+      const el = document.createElement('div');
+      el.className = 'ml-bar filled';
+      el.style.width = (pat.bars * 44) + 'px';
+      el.dataset.bar = String(bar);
+      el.dataset.end = String(bar + pat.bars);
+      el.title = 'Pattern ' + (block.pattern + 1) + ' · ' + pat.bars + ' bar' + (pat.bars > 1 ? 's' : '');
+      el.innerHTML = '<span class="num">' + (bar + 1) + '</span>' +
+        '<span class="pat">P' + (block.pattern + 1) + '</span>' +
+        '<span class="num">' + pat.bars + ' bar' + (pat.bars > 1 ? 's' : '') + '</span>';
+      el.addEventListener('click', () => {
+        project.pattern = block.pattern;
+        renderPatternList(); renderRack(); drawRoll(); syncBarsButtons();
+        $('#tp-info').textContent = 'Pattern ' + (block.pattern + 1);
+      });
+      el.addEventListener('contextmenu', e => {
+        e.preventDefault();
+        snapshot();
+        project.song.splice(i, 1);
+        renderPlaylist(); saveLocal();
+      });
+      wrap.appendChild(el);
+      bar += pat.bars;
+    });
+
+    const add = document.createElement('div');
+    add.className = 'ml-bar';
+    add.style.width = '44px';
+    add.title = 'Add pattern ' + (project.pattern + 1) + ' to the end';
+    add.innerHTML = '<span class="num">+</span><span class="pat">P' + (project.pattern + 1) + '</span>';
+    add.addEventListener('click', () => {
+      snapshot();
+      project.song.push({pattern: project.pattern});
+      renderPlaylist(); saveLocal();
+    });
+    wrap.appendChild(add);
+
+    const bars = songTimeline().length;
+    $('#song-info').textContent = bars
+      ? bars + ' bars in the song. Song mode plays this order.'
+      : 'Song is empty: add patterns to build a track.';
+  }
+
+  /* ----- Export WAV ----------------------------------------------------- */
+  function encodeWav(buffer){
+    const chs = buffer.numberOfChannels;
+    const len = buffer.length;
+    const data = new DataView(new ArrayBuffer(44 + len * chs * 2));
+    const writeStr = (off, s) => { for(let i = 0; i < s.length; i++) data.setUint8(off + i, s.charCodeAt(i)); };
+    writeStr(0, 'RIFF');
+    data.setUint32(4, 36 + len * chs * 2, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    data.setUint32(16, 16, true);
+    data.setUint16(20, 1, true);
+    data.setUint16(22, chs, true);
+    data.setUint32(24, buffer.sampleRate, true);
+    data.setUint32(28, buffer.sampleRate * chs * 2, true);
+    data.setUint16(32, chs * 2, true);
+    data.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    data.setUint32(40, len * chs * 2, true);
+    const chans = [];
+    for(let c = 0; c < chs; c++) chans.push(buffer.getChannelData(c));
+    let off = 44;
+    for(let i = 0; i < len; i++){
+      for(let c = 0; c < chs; c++){
+        const s = clamp(chans[c][i], -1, 1);
+        data.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        off += 2;
+      }
+    }
+    return new Blob([data.buffer], {type: 'audio/wav'});
+  }
+
+  function songBars(){
+    return songTimeline().length || pattern().bars;
+  }
+
+  function offlineRender(onlyChannel){
+    const bars = songBars();
+    if(!bars) return Promise.reject(new Error('The playlist is empty'));
+    const stepDur = stepDuration();
+    const total = bars * STEPS_PER_BAR;
+    const tail = 2.5;
+    const duration = total * stepDur + tail;
+    const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const off = new Ctx(2, Math.ceil(44100 * duration), 44100);
+    const eng = createEngine(off, off.destination);
+    /* The export always follows the playlist, even when the app is in
+       pattern mode. */
+    const wasMode = project.mode;
+    project.mode = 'song';
+    for(let s = 0; s < total; s++){
+      scheduleStep(eng, s, 0.05 + s * stepDur, onlyChannel);
+    }
+    project.mode = wasMode;
+    return off.startRendering();
+  }
+
+  function downloadBlob(blob, name){
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  function exportWav(){
+    toast('Rendering the song…', 'info', 1200);
+    offlineRender().then(buf => {
+      downloadBlob(encodeWav(buf), safeName(project.name || 'mangoloops') + '.wav');
+      toast('WAV exported', 'success');
+    }).catch(err => toast('Export failed: ' + err.message, 'danger'));
+  }
+
+  function safeName(name){
+    return String(name || 'mangoloops').replace(/[\\/:*?"<>|]+/g, '-').trim().slice(0, 60) || 'mangoloops';
+  }
+
+  /* Stems: one WAV per channel, rendered offline one at a time. */
+  function exportStems(){
+    const chans = project.channels.slice();
+    if(!chans.length) return;
+    if(!songBars()){ toast('The playlist is empty', 'danger'); return; }
+    toast('Rendering ' + chans.length + ' stems…', 'info', 1500);
+    let i = 0;
+    const next = () => {
+      if(i >= chans.length){ toast('Stems exported', 'success'); return; }
+      const ch = chans[i++];
+      offlineRender(ch.id).then(buf => {
+        downloadBlob(encodeWav(buf), safeName(project.name) + ' - ' + safeName(ch.name) + '.wav');
+        setTimeout(next, 700);
+      }).catch(err => toast('Stem failed: ' + err.message, 'danger'));
+    };
+    next();
+  }
+
+  /* ----- MIDI export ---------------------------------------------------- */
+  const PPQ = 480;
+  const TICKS_PER_STEP = PPQ / 4;
+  const GM_DRUM = {kick: 36, snare: 38, hat: 42, clap: 39};   // C1, D1, F#1, D#1
+  const GM_PROGRAM = {bass: 33, keys: 0, lead: 81, pad: 89};
+
+  function vlq(n){
+    const out = [n & 0x7F];
+    n = n >> 7;
+    while(n > 0){ out.unshift((n & 0x7F) | 0x80); n = n >> 7; }
+    return out;
+  }
+  function asciiBytes(text){
+    return Array.from(text).map(c => c.charCodeAt(0) & 0xFF);
+  }
+  function midiChunk(id, bytes){
+    const out = asciiBytes(id);
+    out.push((bytes.length >>> 24) & 255, (bytes.length >>> 16) & 255, (bytes.length >>> 8) & 255, bytes.length & 255);
+    return out.concat(bytes);
+  }
+
+  /* The MIDI follows the same bars the speakers hear, so a 2-bar pattern
+     gives two bars of notes, not one. */
+  function songNotesForMidi(){
+    const out = [];
+    songTimeline().forEach(entry => {
+      const pat = project.patterns[entry.pattern];
+      if(!pat) return;
+      const lo = entry.offset * STEPS_PER_BAR;
+      const hi = lo + STEPS_PER_BAR;
+      pat.notes.forEach(n => {
+        if(n.step < lo || n.step >= hi) return;
+        out.push({
+          ch: n.ch,
+          step: entry.bar * STEPS_PER_BAR + (n.step - lo),
+          len: n.len, pitch: n.pitch, vel: n.vel
+        });
+      });
+    });
+    return out;
+  }
+
+  function buildMidiTracks(notes){
+    const groups = new Map();
+    const midiOf = new Map();
+    let melodic = 0;
+    project.channels.forEach(ch => {
+      const cfg = INSTR[ch.instr];
+      const drum = cfg.type === 'drum';
+      const num = drum ? 9 : melodic++;   /* 10 in 1-based: the GM drum channel */
+      midiOf.set(ch.id, num);
+      if(!groups.has(num)){
+        groups.set(num, {
+          channel: num,
+          drum,
+          name: drum ? 'Drums' : ch.name,
+          program: drum ? 0 : (GM_PROGRAM[ch.instr] || 0),
+          events: []
+        });
+      }
+    });
+    notes.forEach(n => {
+      const ch = channelById(n.ch);
+      if(!ch) return;
+      const num = midiOf.get(ch.id);
+      const group = groups.get(num);
+      if(!group) return;
+      const drum = INSTR[ch.instr].type === 'drum';
+      const pitch = drum ? (GM_DRUM[ch.instr] || 38) : n.pitch;
+      const start = Math.round(n.step * TICKS_PER_STEP);
+      const end = start + Math.max(1, Math.round(n.len * TICKS_PER_STEP));
+      const vel = clamp(Math.round((n.vel == null ? 0.9 : n.vel) * 127), 1, 127);
+      group.events.push({tick: start, kind: 1, bytes: [0x90 | num, pitch, vel]});
+      group.events.push({tick: end, kind: 0, bytes: [0x80 | num, pitch, 0x40]});
+    });
+    return Array.from(groups.values());
+  }
+
+  function encodeMidi(mode){
+    const notes = mode === 'song'
+      ? songNotesForMidi()
+      : pattern().notes.filter(n => n.step < pattern().bars * STEPS_PER_BAR);
+    const tracks = buildMidiTracks(notes);
+    const header = asciiBytes('MThd').concat([0, 0, 0, 6, 0, 1, 0, tracks.length + 1, (PPQ >> 8) & 255, PPQ & 255]);
+
+    const usq = Math.round(60000000 / project.bpm);
+    const name = asciiBytes('MangoLoops');
+    const conductor = [0x00, 0xFF, 0x03, name.length].concat(name)
+      .concat([0x00, 0xFF, 0x51, 0x03, (usq >> 16) & 255, (usq >> 8) & 255, usq & 255])
+      .concat([0x00, 0xFF, 0x58, 0x04, 4, 2, 24, 8])
+      .concat([0x00, 0xFF, 0x2F, 0x00]);
+
+    const chunks = [header, midiChunk('MTrk', conductor)];
+    tracks.forEach(t => {
+      const bytes = [];
+      const label = asciiBytes(t.name.slice(0, 60));
+      bytes.push(0x00, 0xFF, 0x03, label.length);
+      label.forEach(b => bytes.push(b));
+      if(!t.drum) bytes.push(0x00, 0xC0 | t.channel, t.program);
+      const events = t.events.slice().sort((a, b) => (a.tick - b.tick) || (a.kind - b.kind));
+      let last = 0;
+      events.forEach(ev => {
+        const delta = Math.max(0, ev.tick - last);
+        last = ev.tick;
+        vlq(delta).forEach(b => bytes.push(b));
+        ev.bytes.forEach(b => bytes.push(b));
+      });
+      bytes.push(0x00, 0xFF, 0x2F, 0x00);
+      chunks.push(midiChunk('MTrk', bytes));
+    });
+    return new Blob([new Uint8Array(chunks.flat())], {type: 'audio/midi'});
+  }
+
+  function exportMidi(mode){
+    try{
+      const blob = encodeMidi(mode);
+      const tag = mode === 'song' ? '-song' : '-pattern';
+      downloadBlob(blob, safeName(project.name) + tag + '.mid');
+      toast('MIDI exported', 'success');
+    }catch(err){
+      toast('MIDI failed: ' + err.message, 'danger');
+    }
+  }
+
+  function openExport(){
+    if(window.Float) Float.openModal('modal-export');
+  }
+
+  /* ----- Save and load -------------------------------------------------- */
+  let saveTimer = null;
+  function saveLocal(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try{ localStorage.setItem(STORE, JSON.stringify(project)); }catch(err){ /* full storage */ }
+    }, 400);
+  }
+  function loadLocal(){
+    try{
+      const raw = localStorage.getItem(STORE);
+      if(!raw) return null;
+      const data = JSON.parse(raw);
+      if(!data || !Array.isArray(data.channels) || !Array.isArray(data.patterns)) return null;
+      return data;
+    }catch(err){ return null; }
+  }
+  function saveFile(){
+    const blob = new Blob([JSON.stringify(project, null, 2)], {type: 'application/json'});
+    downloadBlob(blob, (project.name || 'mangoloops') + '.mango.json');
+    toast('Project saved as a file', 'success');
+  }
+  function openFile(){
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = '.json,application/json';
+    input.addEventListener('change', () => {
+      const file = input.files[0];
+      if(!file) return;
+      file.text().then(text => {
+        const data = JSON.parse(text);
+        if(!data.channels || !data.patterns) throw new Error('Not a MangoLoops project');
+        setProject(data);
+        toast('Project loaded', 'success');
+      }).catch(err => toast('Load failed: ' + err.message, 'danger'));
+    });
+    input.click();
+  }
+
+  /* ----- Wiring --------------------------------------------------------- */
+  /* Old projects stored one pattern number per bar. Turn them into blocks so
+     a 2-bar pattern keeps its two bars. */
+  function normalizeSong(p){
+    if(!Array.isArray(p.song)) p.song = [];
+    p.song = p.song.map(entry => {
+      if(entry && typeof entry === 'object' && typeof entry.pattern === 'number') return {pattern: entry.pattern};
+      if(typeof entry === 'number') return {pattern: entry};
+      return null;
+    }).filter(entry => entry && p.patterns[entry.pattern]);
+    delete p.songLength;
+  }
+
+  function setProject(data){
+    project = data;
+    normalizeSong(project);
+    project.pattern = clamp(project.pattern || 0, 0, project.patterns.length - 1);
+    ui.rollChannel = (melodicChannels()[0] || project.channels[0]).id;
+    $('#tp-bpm').value = project.bpm;
+    $('#tp-swing').value = project.swing;
+    $('#tp-master').value = Math.round(project.master * 100);
+    $('#tp-info').textContent = 'Pattern ' + (project.pattern + 1);
+    renderPatternList(); renderInstrList(); renderRack(); renderMixer(); renderPlaylist();
+    renderRollChannelSelect();
+    drawRoll();
+    syncBarsButtons();
+    $('#proj-name').textContent = project.name;
+  }
+
+  function renderRollChannelSelect(){
+    const sel = $('#roll-channel');
+    sel.innerHTML = '';
+    project.channels.forEach(ch => {
+      const o = document.createElement('option');
+      o.value = ch.id; o.textContent = ch.name;
+      sel.appendChild(o);
+    });
+    if(ui.rollChannel) sel.value = ui.rollChannel;
+  }
+
+  function bindTransport(){
+    $('#tp-play').addEventListener('click', togglePlay);
+    $('#tp-stop').addEventListener('click', () => { stopPlay(); });
+    $('#tp-rec').addEventListener('click', e => {
+      project.metronome = !project.metronome;
+      e.currentTarget.classList.toggle('on', project.metronome);
+      saveLocal();
+    });
+    $('#tp-bpm').addEventListener('change', e => {
+      project.bpm = clamp(Number(e.target.value) || 120, 40, 240);
+      e.target.value = project.bpm; saveLocal();
+    });
+    $('#tp-swing').addEventListener('change', e => {
+      project.swing = clamp(Number(e.target.value) || 0, 0, 80);
+      e.target.value = project.swing; saveLocal();
+    });
+    $('#tp-master').addEventListener('input', e => {
+      project.master = Number(e.target.value) / 100;
+      if(audio) audio.master.gain.value = project.master;
+      saveLocal();
+    });
+    $('#tp-mode-pattern').addEventListener('click', () => setMode('pattern'));
+    $('#tp-mode-song').addEventListener('click', () => setMode('song'));
+    $('#view-roll').addEventListener('click', () => setView('roll'));
+    $('#view-list').addEventListener('click', () => setView('list'));
+    $('#list-clear').addEventListener('click', () => {
+      snapshot();
+      project.song = [];
+      renderPlaylist(); saveLocal();
+    });
+    $('#roll-channel').addEventListener('change', e => setRollChannel(e.target.value));
+    $('#pat-dup').addEventListener('click', duplicatePattern);
+    $$('#pat-bars button').forEach(b => b.addEventListener('click', () => setPatternBars(Number(b.dataset.bars))));
+    document.addEventListener('keydown', e => {
+      const tag = (e.target.tagName || '').toLowerCase();
+      if(tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if(e.key === 'Delete' && ui.hoverNote){
+        snapshot();
+        const notes = pattern().notes;
+        notes.splice(notes.indexOf(ui.hoverNote), 1);
+        ui.hoverNote = null;
+        renderRack(); drawRoll(); saveLocal();
+        e.preventDefault();
+      }
+    });
+    $('#roll-snap').addEventListener('change', e => { ui.snap = Number(e.target.value); });
+    $('#roll-clear').addEventListener('click', () => {
+      const before = pattern().notes.length;
+      pattern().notes = pattern().notes.filter(n => n.ch !== ui.rollChannel);
+      renderRack(); drawRoll(); saveLocal();
+      toast((before - pattern().notes.length) + ' notes removed', 'info', 1200);
+    });
+    $('#roll-humanize').addEventListener('click', () => {
+      const notes = pattern().notes.filter(n => n.ch === ui.rollChannel);
+      notes.forEach(n => {
+        n.vel = clamp((n.vel || 0.9) + (Math.random() - 0.5) * 0.2, 0.2, 1);
+      });
+      pattern().notes = pattern().notes.slice();
+      drawRoll(); saveLocal();
+      toast('Humanized ' + notes.length + ' notes', 'info', 1200);
+    });
+    $('#btn-new').addEventListener('click', () => {
+      if(confirm('Start a new project?')) setProject(demoProject());
+    });
+    $('#btn-save').addEventListener('click', saveFile);
+    $('#btn-open').addEventListener('click', openFile);
+    $('#btn-wav').addEventListener('click', openExport);
+    $$('#modal-export [data-exp]').forEach(btn => btn.addEventListener('click', () => {
+      const kind = btn.dataset.exp;
+      if(window.Float) Float.closeModal('modal-export');
+      if(kind === 'wav') exportWav();
+      else if(kind === 'stems') exportStems();
+      else if(kind === 'midi-song') exportMidi('song');
+      else if(kind === 'midi-pattern') exportMidi('pattern');
+      else if(kind === 'project') saveFile();
+    }));
+    $('#btn-help').addEventListener('click', showHelp);
+  }
+
+  function togglePanel(key){
+    if(!window.FloatProfiles) return;
+    const on = document.documentElement.getAttribute('data-panel-' + key) !== 'off';
+    FloatProfiles.setPanel(key, !on);
+  }
+
+  function setMode(mode){
+    project.mode = mode;
+    $('#tp-mode-pattern').classList.toggle('on', mode === 'pattern');
+    $('#tp-mode-song').classList.toggle('on', mode === 'song');
+    $('#tp-info').textContent = mode === 'song' ? 'Song mode' : 'Pattern ' + (project.pattern + 1);
+    stopPlay();
+    saveLocal();
+  }
+  function setView(view){
+    ui.view = view;
+    $('#view-roll').classList.toggle('on', view === 'roll');
+    $('#view-list').classList.toggle('on', view === 'list');
+    $('#editor-roll').style.display = view === 'roll' ? 'flex' : 'none';
+    $('#editor-list').style.display = view === 'list' ? 'flex' : 'none';
+    if(view === 'roll'){ drawRoll(); scrollRollToNotes(); } else renderPlaylist();
+  }
+
+  function showHelp(){
+    const html = '<div class="modal-overlay open" id="ml-help" style="display:flex">' +
+      '<div class="modal"><div class="modal-header"><h3>MangoLoops: how it works</h3>' +
+      '<button class="modal-close" data-close>&times;</button></div>' +
+      '<div class="modal-body" style="font-size:12px;line-height:1.7">' +
+      '<p><b>Space</b> plays and pauses. <b>S</b> stops. The bell button turns the metronome on.</p>' +
+      '<p>Pick a pattern on the left. The channel rack holds one row per sound: click a step to add a note, click it again to remove.</p>' +
+      '<p>Click a channel name to edit it in the piano roll. Drag a note to move it, drag its right edge to change the length, right-click or Delete to remove it. Alt+click makes a note softer or louder.</p>' +
+      '<p><b>Ctrl+Z</b> undoes and <b>Ctrl+Shift+Z</b> redoes. The pattern buttons set the length in bars and copy the current pattern.</p>' +
+      '<p>Add patterns to the playlist and switch to <b>SONG</b> to hear the order. A block takes as many bars as its pattern, so a 2-bar pattern fills 2 bars.</p>' +
+      '<p>Mixer: volume, pan, delay send and reverb send per channel. M mutes, S solos.</p>' +
+      '<p><b>Export</b> opens the formats other DAWs take: the song as WAV, one WAV per channel (stems), MIDI of the song or of the pattern, and a project backup.</p>' +
+      '<p>Save keeps a JSON file. The project also autosaves on this device.</p>' +
+      '<p style="color:#8A8A96">Built offline: no account, no server, no plugin install.</p>' +
+      '</div><div class="modal-footer"><button class="btn btn-primary" id="ml-help-ok">OK</button></div></div></div>';
+    const wrap = document.createElement('div');
+    wrap.innerHTML = html;
+    const overlay = wrap.firstChild;
+    document.body.appendChild(overlay);
+    const close = () => overlay.remove();
+    $('#ml-help-ok', overlay).addEventListener('click', close);
+    $('[data-close]', overlay).addEventListener('click', close);
+    overlay.addEventListener('click', e => { if(e.target === overlay) close(); });
+  }
+
+  function toast(msg, type, ms){
+    if(window.Float && window.Float.toast) window.Float.toast(msg, type || 'info', ms || 2000);
+  }
+
+  function registerCommands(){
+    if(!window.Float || !window.Float.registerCommand) return;
+    Float.registerCommand({id:'ml.play', label:'Play or pause', group:'transport', run:togglePlay});
+    Float.registerCommand({id:'ml.stop', label:'Stop', group:'transport', run:stopPlay});
+    Float.registerCommand({id:'ml.export', label:'Export', group:'file', run:openExport});
+    Float.registerCommand({id:'ml.exportMidi', label:'Export MIDI', group:'file', run:() => exportMidi('song')});
+    Float.registerCommand({id:'ml.exportStems', label:'Export stems', group:'file', run:exportStems});
+    Float.registerCommand({id:'ml.save', label:'Save project file', group:'file', run:saveFile});
+    Float.registerCommand({id:'ml.open', label:'Open project file', group:'file', run:openFile});
+    Float.registerCommand({id:'ml.new', label:'New project', group:'file', run:() => { if(confirm('Start a new project?')) setProject(demoProject()); }});
+    Float.registerCommand({id:'ml.humanize', label:'Humanize channel', group:'edit', run:() => $('#roll-humanize').click()});
+    Float.registerCommand({id:'ml.clear', label:'Clear channel notes', group:'edit', run:() => $('#roll-clear').click()});
+    Float.registerCommand({id:'ml.viewRoll', label:'Piano roll', group:'view', run:() => setView('roll')});
+    Float.registerCommand({id:'ml.viewList', label:'Playlist', group:'view', run:() => setView('list')});
+    Float.registerCommand({id:'ml.patternMode', label:'Pattern mode', group:'view', run:() => setMode('pattern')});
+    Float.registerCommand({id:'ml.songMode', label:'Song mode', group:'view', run:() => setMode('song')});
+    Float.registerCommand({id:'ml.help', label:'How MangoLoops works', group:'help', run:showHelp});
+    Float.registerCommand({id:'ml.undo', label:'Undo', group:'edit', run:undo});
+    Float.registerCommand({id:'ml.redo', label:'Redo', group:'edit', run:redo});
+    Float.addCommandShortcut('ml.undo', {mod:['Ctrl'], key:'Z'}, {label:'Undo', group:'edit', allowInField:true});
+    Float.addCommandShortcut('ml.redo', {mod:['Ctrl','Shift'], key:'Z'}, {label:'Redo', group:'edit', allowInField:true});
+    Float.registerCommand({id:'ml.toggleRack', label:'Channel rack', group:'view', run:() => togglePanel('rack')});
+    Float.registerCommand({id:'ml.toggleBrowser', label:'Browser', group:'view', run:() => togglePanel('browser')});
+    Float.addCommandShortcut('ml.play', {key:' '}, {label:'Play or pause', group:'transport'});
+    Float.addCommandShortcut('ml.export', {mod:['Ctrl','Shift'], key:'E'}, {label:'Export WAV', group:'file'});
+
+    const spec = {menus:[{i18n:'common.file', items:[
+      {label:'New project', cmd:'ml.new'},
+      {label:'Save project file', cmd:'ml.save'},
+      {label:'Open project file', cmd:'ml.open'},
+      {sep:true},
+      {label:'Export…', shortcut:{mod:['Ctrl','Shift'],key:'E'}, cmd:'ml.export'},
+      {label:'Export MIDI song', cmd:'ml.exportMidi'},
+      {label:'Export stems', cmd:'ml.exportStems'}
+    ]},{i18n:'common.edit', items:[
+      {label:'Humanize channel', cmd:'ml.humanize'},
+      {label:'Clear channel notes', cmd:'ml.clear'},
+      {sep:true},
+      {label:'Undo', shortcut:{mod:['Ctrl'],key:'Z'}, cmd:'ml.undo'},
+      {label:'Redo', shortcut:{mod:['Ctrl','Shift'],key:'Z'}, cmd:'ml.redo'}
+    ]},{i18n:'common.view', items:[
+      {label:'Piano roll', cmd:'ml.viewRoll'},
+      {label:'Playlist', cmd:'ml.viewList'},
+      {sep:true},
+      {label:'Pattern mode', cmd:'ml.patternMode'},
+      {label:'Song mode', cmd:'ml.songMode'},
+      {sep:true},
+      {label:'Channel rack', cmd:'ml.toggleRack'},
+      {label:'Browser', cmd:'ml.toggleBrowser'}
+    ]},{i18n:'common.help', items:[
+      {label:'How MangoLoops works', cmd:'ml.help'},
+      {i18n:'common.shortcuts', shortcut:{key:'?'}, cmd:'help.shortcuts'}
+    ]}]};
+    Float.rememberSpec(spec);
+    Float.mountHUD(spec);
+  }
+
+  function init(){
+    project = loadLocal() || demoProject();
+    bindTransport();
+    bindRoll();
+    setProject(project);
+    registerCommands();
+    if(window.Float){
+      Float.initModals();
+      Float.applyTheme(Float.getThemeMode());
+    }
+    window.addEventListener('beforeunload', () => {
+      try{ localStorage.setItem(STORE, JSON.stringify(project)); }catch(err){}
+    });
+    // Master meter
+    setInterval(() => {
+      if(!audio || !audio.analyser){ return; }
+      const arr = new Uint8Array(audio.analyser.frequencyBinCount);
+      audio.analyser.getByteTimeDomainData(arr);
+      let peak = 0;
+      for(let i = 0; i < arr.length; i++) peak = Math.max(peak, Math.abs(arr[i] - 128) / 128);
+      const meter = $('#master-meter');
+      if(meter) meter.style.width = Math.round(peak * 100) + '%';
+    }, 80);
+  }
+
+  window.Mango = {
+    play: startPlay, stop: stopPlay, toggle: togglePlay,
+    exportWav, save: saveFile, openExport, exportStems, exportMidi, encodeMidi,
+    offlineRender, encodeWav,
+    addChannel, toggleStep,
+    get project(){ return project; },
+    setProject,
+    setRollChannel, setMode, setView
+  };
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+})();
+</script>
+</body>
+</html>

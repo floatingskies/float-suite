@@ -37,6 +37,10 @@
     notes: [
       {key:'sidebar', i18n:'common.panel_sidebar', label:'Sidebar'}
     ],
+    mangoloops: [
+      {key:'browser', label:'Browser'},
+      {key:'rack', label:'Channel rack'}
+    ],
     portal: []
   };
 

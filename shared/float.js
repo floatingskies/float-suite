@@ -714,7 +714,8 @@
     paint:'portal.app_paint_title',
     inkling:'portal.app_inkling_title',
     thesis:'portal.app_thesis_title',
-    notes:'portal.app_notes_title'
+    notes:'portal.app_notes_title',
+    mangoloops:'portal.app_mangoloops_title'
   };
   const currentApp = global.FloatSuite ? global.FloatSuite.current() : null;
   if(global.FloatSuite){

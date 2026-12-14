@@ -1915,9 +1915,9 @@ a{color:#2D7DD2;text-decoration:underline}
     }
 
     /* ---- Leaving a quote ----
-     * The quote block used to hold the caret forever: every Enter added a
-     * new line inside it. Enter on the empty last line now exits the quote
-     * (as in Word), and Backspace at its start removes the quote format.
+     * Enter at the end of the last line now exits the quote at once, and the
+     * empty line it used to leave inside the quote is removed, so the export
+     * has no double spacing. Backspace at the start removes the quote format.
      */
     handleQuoteKeys(e){
       if(e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -1931,7 +1931,8 @@ a{color:#2D7DD2;text-decoration:underline}
       if(!quote || !this.editor.contains(quote)) return;
 
       if(e.key === 'Enter' && !e.shiftKey){
-        if(!this.isQuoteTailEmpty(quote, range)) return;
+        const line = this.quoteLine(quote, range);
+        if(!this.isQuoteTail(quote, line, range)) return;
         e.preventDefault();
         this.exitQuote(quote);
       }else if(e.key === 'Backspace'){
@@ -1944,15 +1945,20 @@ a{color:#2D7DD2;text-decoration:underline}
         this.updateStats();
       }
     }
-    isQuoteTailEmpty(quote, range){
+    quoteLine(quote, range){
       const start = range.startContainer;
       const startEl = start.nodeType === 1 ? start : start.parentElement;
-      let line = startEl && startEl.closest ? startEl.closest('p,div,li,h1,h2,h3,h4') : null;
-      if(!line || !quote.contains(line)) line = quote;
-      if(line === quote) return !quote.textContent.trim();
-      if(line.textContent.trim()) return false;
-      // Only the end of the quote counts: nothing with content may follow.
-      let node = line.nextSibling;
+      const line = startEl && startEl.closest ? startEl.closest('p,div,li,h1,h2,h3,h4') : null;
+      return (line && quote.contains(line)) ? line : quote;
+    }
+    /* True when the caret sits at the end of the quote: at the end of its
+       last line and with nothing that has content after that line. */
+    isQuoteTail(quote, line, range){
+      const rest = document.createRange();
+      rest.selectNodeContents(line);
+      rest.setStart(range.startContainer, range.startOffset);
+      if(rest.toString().trim()) return false;
+      let node = line === quote ? null : line.nextSibling;
       while(node){
         if(node.nodeType === 3 && node.textContent.trim()) return false;
         if(node.nodeType === 1 && node.tagName !== 'BR' &&
@@ -1962,6 +1968,18 @@ a{color:#2D7DD2;text-decoration:underline}
       return true;
     }
     exitQuote(quote){
+      /* Drop empty trailing lines inside the quote: they became a second
+         blank line on screen and in the exported document. */
+      let node = quote.lastChild;
+      while(node){
+        const prev = node.previousSibling;
+        const textOnly = node.nodeType === 3 && !node.textContent.trim();
+        const emptyLine = node.nodeType === 1 && /^(P|DIV)$/.test(node.tagName) &&
+          !node.textContent.trim() && !node.querySelector('img,table');
+        if(textOnly || emptyLine) node.remove();
+        else break;
+        node = prev;
+      }
       const p = document.createElement('p');
       p.appendChild(document.createElement('br'));
       quote.parentNode.insertBefore(p, quote.nextSibling);

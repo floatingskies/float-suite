@@ -105,6 +105,7 @@ main{flex:1;max-width:1180px;margin:0 auto;padding:0 28px;width:100%;position:re
 .card-stripe.c-inkling{background:var(--c-pink)}
 .card-stripe.c-thesis{background:var(--c-blue)}
 .card-stripe.c-notes{background:#9966FF}
+.card-stripe.c-mango{background:#F5A623}
 .card-body{padding:24px;flex:1;display:flex;flex-direction:column;gap:10px}
 .card-title{font-size:24px;display:flex;align-items:center;gap:10px}
 .card-version{font-family:var(--font-ui);font-size:10px;background:var(--c-text);color:var(--c-bg);padding:2px 6px}
@@ -253,7 +254,7 @@ footer .footer-bottom{max-width:1180px;margin:30px auto 0;padding-top:18px;borde
           <span class="hero-card-title" id="hero-clock">00:00:00</span>
         </div>
         <div class="status-row">
-          <div class="status-line"><span class="status-key">APPS LOADED</span><span class="status-val">4 / 4</span></div>
+          <div class="status-line"><span class="status-key">APPS LOADED</span><span class="status-val">5 / 5</span></div>
           <div class="status-bar"><div class="status-fill"></div></div>
           <div class="status-line"><span class="status-key">NETWORK</span><span class="status-val">OFFLINE</span></div>
           <div class="status-line"><span class="status-key">SERVER UPLOADS</span><span class="status-val">0</span></div>
@@ -265,7 +266,7 @@ footer .footer-bottom{max-width:1180px;margin:30px auto 0;padding-top:18px;borde
 
   <!-- Stats -->
   <div class="stats-band reveal">
-    <div class="stat"><div class="stat-val" data-target="4">0</div><div class="stat-label" data-i18n="portal.stats_apps">Creative Apps</div></div>
+    <div class="stat"><div class="stat-val" data-target="5">0</div><div class="stat-label" data-i18n="portal.stats_apps">Creative Apps</div></div>
     <div class="stat"><div class="stat-val" data-target="100" data-suffix="%">0</div><div class="stat-label" data-i18n="portal.stats_offline">% Offline</div></div>
     <div class="stat"><div class="stat-val" data-target="0">0</div><div class="stat-label" data-i18n="portal.stats_requests">Network Requests</div></div>
     <div class="stat"><div class="stat-val" data-target="0">0</div><div class="stat-label" data-i18n="portal.stats_uploads">Server Uploads</div></div>
@@ -361,6 +362,29 @@ footer .footer-bottom{max-width:1180px;margin:30px auto 0;padding-top:18px;borde
             <i class="fa-solid fa-book-open"></i> <span data-i18n="common.open">Open</span>
           </a>
           <a href="notes.html" class="btn card-secondary" aria-label="Open Notebase" title="Open"><i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-stripe c-mango"></div>
+      <div class="card-body">
+        <div class="card-title">
+          <span data-i18n="portal.app_mangoloops_title">MangoLoops</span>
+          <span class="card-version">v1.0</span>
+        </div>
+        <p class="card-desc" data-i18n="portal.app_mangoloops_desc">A beat making studio with a step sequencer, piano roll, playlist and mixer. Export WAV, keep the project on your device.</p>
+        <div class="card-tech">
+          <span class="tech-chip">STEP SEQUENCER</span>
+          <span class="tech-chip">PIANO ROLL</span>
+          <span class="tech-chip">MIXER</span>
+          <span class="tech-chip">WAV</span>
+        </div>
+        <div class="card-actions">
+          <a href="mangoloops.html" class="btn btn-primary card-launch">
+            <i class="fa-solid fa-music"></i> <span data-i18n="common.open">Open</span>
+          </a>
+          <a href="mangoloops.html" class="btn card-secondary" aria-label="Open MangoLoops" title="Open"><i class="fa-solid fa-arrow-right"></i></a>
         </div>
       </div>
     </article>
@@ -495,6 +519,7 @@ footer .footer-bottom{max-width:1180px;margin:30px auto 0;padding-top:18px;borde
       <a href="inkling.html" data-i18n="portal.app_inkling_title">Inkling</a>
       <a href="thesis.html" data-i18n="portal.app_thesis_title">Thesis</a>
       <a href="notes.html" data-i18n="portal.app_notes_title">Notebase</a>
+      <a href="mangoloops.html" data-i18n="portal.app_mangoloops_title">MangoLoops</a>
     </div>
     <div>
       <h4 data-i18n="common.help">Help</h4>
@@ -644,6 +669,7 @@ footer .footer-bottom{max-width:1180px;margin:30px auto 0;padding-top:18px;borde
   Float.addShortcut({key:'2', fn:() => location.href = 'inkling.html', label:'Open Inkling', group:'file'});
   Float.addShortcut({key:'3', fn:() => location.href = 'thesis.html', label:'Open Thesis', group:'file'});
   Float.addShortcut({key:'4', fn:() => location.href = 'notes.html', label:'Open Notebase', group:'file'});
+  Float.addShortcut({key:'5', fn:() => location.href = 'mangoloops.html', label:'Open MangoLoops', group:'file'});
   Float.addShortcut({key:'/', fn:() => Float.showShortcuts(), label:'Show shortcuts', group:'help', mod:[]});
   // The ? shortcut is wired inside float.js itself.
 

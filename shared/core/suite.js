@@ -13,7 +13,8 @@
     {id:'paint',    name:'Paint.web',   href:'paint.html',  icon:'fa-paintbrush',    version:'5.4.1',       accent:'var(--c-primary)'},
     {id:'inkling',  name:'Inkling',     href:'inkling.html',icon:'fa-pen-nib',       version:'5.4.1',       accent:'var(--c-pink)'},
     {id:'thesis',   name:'Thesis',      href:'thesis.html', icon:'fa-graduation-cap',version:'5.4.1',       accent:'var(--c-blue)'},
-    {id:'notes',    name:'Notebase',    href:'notes.html',  icon:'fa-book-open',     version:'1.0',         accent:'var(--c-purple)'}
+    {id:'notes',    name:'Notebase',    href:'notes.html',  icon:'fa-book-open',     version:'1.0',         accent:'var(--c-purple)'},
+    {id:'mangoloops', name:'MangoLoops', href:'mangoloops.html', icon:'fa-music',    version:'1.0',         accent:'var(--c-orange)'}
   ];
 
   function list(){ return APPS.map(a => Object.assign({}, a)); }
