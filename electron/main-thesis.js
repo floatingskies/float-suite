@@ -3,6 +3,9 @@
    ========================================================================= */
 const { app, BrowserWindow, shell, Menu, dialog } = require('electron');
 const path = require('path');
+const { hardenWebContents, hardenApp } = require('./security');
+
+hardenApp();
 
 const isDev = process.argv.includes('--dev');
 const isMac = process.platform === 'darwin';
@@ -22,6 +25,9 @@ function createWindow(){
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
+      sandbox: true,
+      webSecurity: true,
+      allowRunningInsecureContent: false,
       spellcheck: true,
     },
     show: false,
@@ -30,13 +36,7 @@ function createWindow(){
   mainWindow.loadFile(path.join(__dirname, '..', 'thesis.html'));
   mainWindow.once('ready-to-show', () => mainWindow.show());
 
-  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if(url.startsWith('http://') || url.startsWith('https://')){
-      shell.openExternal(url);
-      return { action: 'deny' };
-    }
-    return { action: 'allow' };
-  });
+  hardenWebContents(mainWindow.webContents);
 
   mainWindow.on('closed', () => { mainWindow = null; });
 }

@@ -6,6 +6,9 @@
    ========================================================================= */
 const { app, BrowserWindow, shell, Menu, dialog } = require('electron');
 const path = require('path');
+const { hardenWebContents, hardenApp } = require('./security');
+
+hardenApp();
 
 const isDev = process.argv.includes('--dev');
 const isMac = process.platform === 'darwin';
@@ -25,6 +28,9 @@ function createWindow(){
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
+      sandbox: true,
+      webSecurity: true,
+      allowRunningInsecureContent: false,
       spellcheck: false,
     },
     show: false,
@@ -36,14 +42,8 @@ function createWindow(){
   // Show when ready (no white flash)
   mainWindow.once('ready-to-show', () => mainWindow.show());
 
-  // Open external links in the user's browser
-  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if(url.startsWith('http://') || url.startsWith('https://')){
-      shell.openExternal(url);
-      return { action: 'deny' };
-    }
-    return { action: 'allow' };
-  });
+  // Deny popups, guard navigation and open external links in the user's browser
+  hardenWebContents(mainWindow.webContents);
 
   mainWindow.on('closed', () => { mainWindow = null; });
 }

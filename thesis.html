@@ -1111,8 +1111,12 @@ footer .f-section .k{color:var(--c-muted);text-transform:uppercase;letter-spacin
     }
 
     insertImage(src, alt){
+      src = (src || '').trim();
+      // Allow web images, local blobs and raster data URLs only.
+      const ok = /^https?:\/\//i.test(src) || /^blob:/i.test(src) || /^data:image\/(png|jpe?g|gif|webp);/i.test(src);
+      if(!ok){ toast(I.t('thesis.toast_image_required'), 'warn'); return; }
       this.saveRange();
-      const img = '<img src="' + src + '" alt="' + this.escapeHtml(alt||'') + '">';
+      const img = '<img src="' + this.escapeHtml(src) + '" alt="' + this.escapeHtml(alt||'') + '">';
       this.insertHTMLAtCursor(img);
     }
     insertTable(rows, cols){
@@ -1169,8 +1173,13 @@ footer .f-section .k{color:var(--c-muted);text-transform:uppercase;letter-spacin
       this.saveRange();
       url = (url || '').trim();
       if(!url) return;
-      // Bare domains get a protocol so the link is actually clickable
-      if(!/^[a-z][a-z0-9+.-]*:/i.test(url)) url = 'https://' + url.replace(/^\/+/, '');
+      // Bare domains get a protocol so the link is actually clickable.
+      // Explicit schemes are limited to http, https and mailto.
+      if(/^[a-z][a-z0-9+.-]*:/i.test(url)){
+        if(!/^(https?:|mailto:)/i.test(url)){ toast(I.t('thesis.toast_url_required'), 'warn'); return; }
+      }else{
+        url = 'https://' + url.replace(/^\/+/, '');
+      }
       const safe = this.escapeHtml(url);
       const label = this.escapeHtml(text || url);
       this.insertHTMLAtCursor('<a href="' + safe + '" target="_blank" rel="noopener">' + label + '</a>');
@@ -1227,7 +1236,9 @@ footer .f-section .k{color:var(--c-muted);text-transform:uppercase;letter-spacin
     formatRef(data){
       const std = this.currentStandard;
       const tab = this.currentRefTab;
-      const A = (s) => (s || '').trim();
+      // Every field is user input and can end up in innerHTML and in the
+      // document, so escape it before adding our own italics and bold tags.
+      const A = (s) => this.escapeHtml((s || '').trim());
       const ed = A(data.edition);
       if(tab === 'book'){
         if(std === 'apa') return `${A(data.author)} (${A(data.year)}). <i>${A(data.title)}</i>${ed ? ` (${ed} ed.)` : ''}. ${A(data.publisher)}.`;
@@ -1246,7 +1257,7 @@ footer .f-section .k{color:var(--c-muted);text-transform:uppercase;letter-spacin
         return `${A(data.author).toUpperCase()}. ${A(data.title)}. Disponível em: ${A(data.url)}. Acesso em: ${A(data.access)}.`;
       }
       if(tab === 'thesis'){
-        const typeLabel = {ms:'Dissertação (Mestrado)', phd:'Tese (Doutorado)', tcc:'TCC'}[data.type] || data.type;
+        const typeLabel = A({ms:'Dissertação (Mestrado)', phd:'Tese (Doutorado)', tcc:'TCC'}[data.type] || data.type);
         if(std === 'apa') return `${A(data.author)} (${A(data.year)}). <i>${A(data.title)}</i> [${typeLabel}]. ${A(data.school)}.`;
         if(std === 'mla') return `${A(data.author)}. "${A(data.title)}." ${typeLabel}. ${A(data.school)}, ${A(data.year)}.`;
         return `${A(data.author).toUpperCase()}. ${A(data.title)}. ${A(data.year)}. ${typeLabel} , ${A(data.school)}, ${A(data.city)}.`;

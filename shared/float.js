@@ -169,6 +169,7 @@
     const overlay = (typeof id === 'string') ? document.getElementById(id) : id;
     if(!overlay) return;
     _modalReturnFocus = document.activeElement;
+    if(overlay._closeTimer){ clearTimeout(overlay._closeTimer); overlay._closeTimer = null; }
     overlay.classList.add('open');
     overlay.style.display = 'flex';
     overlay.setAttribute('aria-hidden', 'false');
@@ -183,7 +184,8 @@
     overlay.classList.remove('open');
     overlay.setAttribute('aria-hidden', 'true');
     overlay.removeEventListener('keydown', trapModalFocus);
-    setTimeout(() => { overlay.style.display = ''; }, 180);
+    if(overlay._closeTimer) clearTimeout(overlay._closeTimer);
+    overlay._closeTimer = setTimeout(() => { overlay.style.display = ''; overlay._closeTimer = null; }, 180);
     const back = _modalReturnFocus;
     _modalReturnFocus = null;
     if(back && typeof back.focus === 'function' && document.contains(back)){
@@ -324,11 +326,28 @@
   }
   function getCommands(){ return Core ? Core.commands.list() : _localCommands.slice(); }
   function findCommand(id){ return Core ? Core.commands.find(id) : _localCommands.find(c => c.id === id); }
+  /* Recently used commands, shown first in the empty command palette. */
+  const RECENT_KEY = 'float_recent_commands';
+  function loadRecent(){
+    try{
+      const list = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+      return Array.isArray(list) ? list.filter(x => typeof x === 'string').slice(0, 8) : [];
+    }catch(e){ return []; }
+  }
+  function rememberRecent(id){
+    if(!id) return;
+    try{ localStorage.setItem(RECENT_KEY, JSON.stringify([id].concat(loadRecent().filter(x => x !== id)).slice(0, 8))); }catch(e){}
+  }
   function executeCommand(id, payload){
-    if(Core) return Core.commands.execute(id, payload);
-    const c = findCommand(id);
-    if(!c) return false;
-    try{ c.run(payload); return true; }catch(e){ console.error(e); return false; }
+    let ran = false;
+    if(Core){
+      ran = Core.commands.execute(id, payload);
+    }else{
+      const c = findCommand(id);
+      if(c){ try{ c.run(payload); ran = true; }catch(e){ console.error(e); } }
+    }
+    if(ran) rememberRecent(id);
+    return ran;
   }
 
   if(Core){
@@ -364,7 +383,7 @@
     bar = el('div', {class:'hud-menubar', id:'hud-menubar', role:'menubar'});
 
     spec.menus.forEach((m, idx) => {
-      const menu = el('div', {class:'hud-menu', role:'menuitem', 'aria-haspopup':'true', 'aria-expanded':'false', tabindex:'0'});
+      const menu = el('div', {class:'hud-menu', role:'menuitem', 'aria-haspopup':'true', 'aria-expanded':'false'});
       const btn = el('button', {
         class:'hud-menu-btn',
         type:'button',
@@ -394,6 +413,42 @@
         dd.appendChild(btn2);
       });
       menu.appendChild(dd);
+      // Keyboard navigation: Left/Right moves between menus, Up/Down between
+      // items, Home/End jump, Escape closes and returns to the menu button.
+      menu.addEventListener('keydown', e => {
+        const items = () => $$('.hud-item:not([disabled])', dd);
+        const list = items();
+        const current = list.indexOf(document.activeElement);
+        if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+          e.preventDefault();
+          const buttons = $$('.hud-menubar > .hud-menu > .hud-menu-btn');
+          const i = buttons.indexOf(btn);
+          const next = buttons[(i + (e.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length];
+          if(next){
+            const wasOpen = !!bar.querySelector('.hud-menu.open');
+            next.focus();
+            if(wasOpen) next.click();
+          }
+          return;
+        }
+        if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+          e.preventDefault();
+          if(!menu.classList.contains('open')){ toggleMenu(menu); return; }
+          if(!list.length) return;
+          const step = e.key === 'ArrowDown' ? 1 : -1;
+          const idx = current < 0 ? (step > 0 ? 0 : list.length - 1) : (current + step + list.length) % list.length;
+          list[idx].focus();
+        }else if(e.key === 'Home' || e.key === 'End'){
+          if(!menu.classList.contains('open') || !list.length) return;
+          e.preventDefault();
+          list[e.key === 'Home' ? 0 : list.length - 1].focus();
+        }else if(e.key === 'Escape'){
+          if(menu.classList.contains('open')){ e.preventDefault(); closeAllMenus(); btn.focus(); }
+        }else if((e.key === 'Enter' || e.key === ' ') && document.activeElement === btn){
+          e.preventDefault();
+          toggleMenu(menu);
+        }
+      });
       bar.appendChild(menu);
     });
 
@@ -451,7 +506,8 @@
     const themeBtn = el('button', {
       class:'hud-lang-select',
       type:'button',
-      title:'Theme',
+      title: I18n ? I18n.t('common.theme') : 'Theme',
+      'aria-label': I18n ? I18n.t('common.theme') : 'Theme',
       onclick: () => cycleTheme()
     }, el('i', {class:'fa-solid theme-icon ' + themeIcon(getThemeMode())}));
     right.appendChild(themeBtn);
@@ -490,6 +546,7 @@
       class:'hud-lang-select',
       type:'button',
       title: I18n ? I18n.t('common.help') : 'Help',
+      'aria-label': I18n ? I18n.t('common.help') : 'Help',
       onclick: () => showShortcuts()
     }, '?');
     right.appendChild(helpBtn);
@@ -570,7 +627,7 @@
       else if(e.key === 'Enter'){
         e.preventDefault();
         const c = _searchState.items[_searchState.selected];
-        if(c){ closeSearchOverlay(); try{c.run();}catch(err){console.error(err); toast(I18n.t('common.error'),'danger');} }
+        if(c){ closeSearchOverlay(); executeCommand(c.id); }
       }
     });
     return o;
@@ -593,10 +650,19 @@
     const container = $('#hud-search-results');
     if(!container) return;
     const q = (query || '').toLowerCase().trim();
-    const list = getCommands().map(c => {
+    let list = getCommands().map(c => {
       const label = commandLabel(c);
       return Object.assign({}, c, {_label:label, _group:c.group || 'common'});
     }).filter(c => !q || c._label.toLowerCase().indexOf(q) >= 0 || c._group.toLowerCase().indexOf(q) >= 0 || (c.id && c.id.indexOf(q)>=0));
+    // Empty query: show recently used commands first.
+    if(!q){
+      const recent = loadRecent();
+      if(recent.length){
+        const rank = id => { const i = recent.indexOf(id); return i < 0 ? 999 : i; };
+        list = list.map(c => Object.assign({}, c, {_rank: rank(c.id), _recent: rank(c.id) < 999}))
+                   .sort((a, b) => a._rank - b._rank);
+      }
+    }
     _searchState.items = list;
     _searchState.selected = 0;
     if(!list.length){
@@ -605,14 +671,15 @@
     }
     container.innerHTML = '';
     list.slice(0, 60).forEach((c, i) => {
+      const groupText = c._recent ? (I18n ? I18n.t('common.recent') : 'Recent') : (c._group + ' › ' + c.id);
       const r = el('div', {class:'hud-result'+(i===0?' selected':''), tabindex:'-1', 'data-idx':i},
         el('div', {},
           el('div', {}, c._label),
-          el('div', {class:'hud-result-group'}, c._group + ' › ' + c.id)
+          el('div', {class:'hud-result-group'}, groupText)
         ),
         c.shortcut ? el('kbd', {class:'hud-result-kbd'}, formatKeys(c.shortcut).replace(/<[^>]+>/g,'')) : null
       );
-      r.addEventListener('click', () => { closeSearchOverlay(); try{c.run();}catch(e){console.error(e);} });
+      r.addEventListener('click', () => { closeSearchOverlay(); executeCommand(c.id); });
       r.addEventListener('mouseenter', () => { _searchState.selected = i; paintSearchSelection(); });
       container.appendChild(r);
     });

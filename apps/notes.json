@@ -12,6 +12,7 @@
     "shared/**/*",
     "favicons/**/*",
     "electron/main-notes.js",
+    "electron/security.js",
     "electron/preload.js"
   ],
   "publish": null,

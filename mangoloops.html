@@ -689,6 +689,62 @@
     toast('Redo', 'info', 900);
   }
 
+  /* ----- Safety helpers -------------------------------------------------- */
+  /* Names come from imported .mango.json files, so escape them before they
+     touch innerHTML. */
+  function escHtml(s){
+    return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  const num = (v, min, max, fallback) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? clamp(n, min, max) : fallback;
+  };
+  /* Check and clean a project loaded from a file or from localStorage. */
+  function sanitizeProject(raw){
+    if(!raw || typeof raw !== 'object' || !Array.isArray(raw.channels) || !Array.isArray(raw.patterns)) throw new Error('Not a MangoLoops project');
+    const channels = raw.channels.filter(c => c && typeof c === 'object').map((c, i) => {
+      const instr = Object.prototype.hasOwnProperty.call(INSTR, c.instr) ? c.instr : 'kick';
+      const cfg = INSTR[instr];
+      return {
+        id: String(c.id || ('ch-' + i + '-' + uid())),
+        instr,
+        name: String(c.name || cfg.name).slice(0, 60),
+        vol: num(c.vol, 0, 1, 0.8),
+        pan: num(c.pan, -1, 1, 0),
+        mute: !!c.mute,
+        solo: !!c.solo,
+        delay: num(c.delay, 0, 1, 0.05),
+        reverb: num(c.reverb, 0, 1, 0.06),
+        pitch: Math.round(num(c.pitch, 0, 127, cfg.pitch || 60))
+      };
+    });
+    if(!channels.length) throw new Error('Project has no channels');
+    const ids = new Set(channels.map(c => c.id));
+    const patterns = raw.patterns.filter(p => p && typeof p === 'object').map(p => ({
+      bars: Math.round(num(p.bars, 1, 16, 1)),
+      notes: (Array.isArray(p.notes) ? p.notes : []).filter(n => n && typeof n === 'object' && ids.has(String(n.ch))).map(n => ({
+        ch: String(n.ch),
+        step: Math.round(num(n.step, 0, 16 * 16 - 1, 0)),
+        pitch: Math.round(num(n.pitch, 0, 127, 60)),
+        len: Math.round(num(n.len, 1, 16 * 16, 1)),
+        vel: num(n.vel, 0, 1, 0.9)
+      }))
+    }));
+    if(!patterns.length) patterns.push({bars:1, notes:[]});
+    return {
+      name: String(raw.name || 'Untitled').slice(0, 80),
+      bpm: Math.round(num(raw.bpm, 40, 240, 120)),
+      swing: Math.round(num(raw.swing, 0, 80, 0)),
+      master: num(raw.master, 0, 1, 0.8),
+      pattern: Math.max(0, Math.round(num(raw.pattern, 0, 9999, 0))),
+      mode: raw.mode === 'song' ? 'song' : 'pattern',
+      metronome: !!raw.metronome,
+      channels,
+      patterns,
+      song: Array.isArray(raw.song) ? raw.song : []
+    };
+  }
+
   /* ----- Rendering: browser, rack, mixer -------------------------------- */
   function renderPatternList(){
     const list = $('#pattern-list');
@@ -725,7 +781,7 @@
       const cfg = INSTR[key];
       const row = document.createElement('div');
       row.className = 'ml-instr';
-      row.innerHTML = '<span class="ml-dot" style="--ch:' + cfg.color + '"></span>' + cfg.name;
+      row.innerHTML = '<span class="ml-dot" style="--ch:' + cfg.color + '"></span>' + escHtml(cfg.name);
       row.addEventListener('click', () => addChannel(key));
       list.appendChild(row);
     });
@@ -780,7 +836,7 @@
       const name = document.createElement('div');
       name.className = 'ml-chan-name';
       name.innerHTML = '<span class="ml-dot" style="--ch:' + cfg.color + '"></span>' +
-        '<span class="nm">' + ch.name + '</span>' +
+        '<span class="nm">' + escHtml(ch.name) + '</span>' +
         (ui.rollChannel === ch.id ? '<span class="key">◀</span>' : '');
       name.style.cursor = 'pointer';
       name.addEventListener('click', () => { setRollChannel(ch.id); });
@@ -852,7 +908,7 @@
       strip.className = 'ml-strip';
       const ttl = document.createElement('div');
       ttl.className = 'ttl';
-      ttl.innerHTML = '<span style="color:' + cfg.color + '">' + ch.name + '</span>';
+      ttl.innerHTML = '<span style="color:' + cfg.color + '">' + escHtml(ch.name) + '</span>';
       strip.appendChild(ttl);
 
       const rowVol = document.createElement('div');
@@ -1356,9 +1412,7 @@
     try{
       const raw = localStorage.getItem(STORE);
       if(!raw) return null;
-      const data = JSON.parse(raw);
-      if(!data || !Array.isArray(data.channels) || !Array.isArray(data.patterns)) return null;
-      return data;
+      return sanitizeProject(JSON.parse(raw));
     }catch(err){ return null; }
   }
   function saveFile(){
@@ -1373,8 +1427,7 @@
       const file = input.files[0];
       if(!file) return;
       file.text().then(text => {
-        const data = JSON.parse(text);
-        if(!data.channels || !data.patterns) throw new Error('Not a MangoLoops project');
+        const data = sanitizeProject(JSON.parse(text));
         setProject(data);
         toast('Project loaded', 'success');
       }).catch(err => toast('Load failed: ' + err.message, 'danger'));
@@ -1396,7 +1449,7 @@
   }
 
   function setProject(data){
-    project = data;
+    project = sanitizeProject(data);
     normalizeSong(project);
     project.pattern = clamp(project.pattern || 0, 0, project.patterns.length - 1);
     ui.rollChannel = (melodicChannels()[0] || project.channels[0]).id;

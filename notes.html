@@ -871,13 +871,18 @@ transition:none;
           if(!real) return '<span class="asset-missing" title="' + this.esc(key) + '">&#128193; ' + this.esc(alt || key.split('/').pop()) + '</span>';
           return '<img src="' + real + '" alt="' + this.esc(alt || key.split('/').pop()) + '" loading="lazy">';
         }
-        return '<img src="' + this.esc(url) + '" alt="' + this.esc(alt) + '" loading="lazy">';
+        const imgUrl = url.trim();
+        // Only web images, raster data URLs or relative paths. No script or SVG data.
+        if(!/^(https?:|data:image\/(png|jpe?g|gif|webp);)/i.test(imgUrl) && !/^(?!\/\/)[^:]+$/.test(imgUrl)) return alt || '';
+        return '<img src="' + imgUrl + '" alt="' + alt + '" loading="lazy">';
       });
       s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, txt, url) => {
         const u = url.trim();
-        return /^(https?:|mailto:)/.test(u)
-          ? '<a href="' + this.esc(u) + '" target="_blank" rel="noopener">' + txt + '</a>'
-          : '<a href="' + this.esc(u) + '">' + txt + '</a>';
+        // Escaped text is already safe for attributes; reject javascript:/data:/vbscript: links.
+        if(/^[a-z][a-z0-9+.-]*:/i.test(u) && !/^(https?:|mailto:)/i.test(u)) return txt;
+        return /^(https?:|mailto:)/i.test(u)
+          ? '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + txt + '</a>'
+          : '<a href="' + u + '">' + txt + '</a>';
       });
       s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
       s = s.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');

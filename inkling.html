@@ -1817,18 +1817,47 @@ body{display:flex;flex-direction:column;background:var(--c-bg)}
     }
 
     /* ---- Import ---- */
+    /* Remove active content from an imported SVG tree: scripts, foreignObject,
+       embedded frames and every on* handler or javascript: URL. */
+    sanitizeSvgTree(root){
+      const BLOCKED = new Set(['script','foreignobject','iframe','embed','object','handler','listener','audio','video']);
+      const walk = node => {
+        Array.from(node.children || []).forEach(child => {
+          if(BLOCKED.has(child.tagName.toLowerCase())){ child.remove(); return; }
+          Array.from(child.attributes || []).forEach(attr => {
+            const nm = attr.name.toLowerCase();
+            const val = attr.value || '';
+            if(nm.startsWith('on')) child.removeAttribute(attr.name);
+            else if((nm === 'href' || nm === 'xlink:href' || nm === 'src') && /^\s*(javascript|vbscript|data:text\/html)/i.test(val)) child.removeAttribute(attr.name);
+          });
+          walk(child);
+        });
+      };
+      walk(root);
+      return root;
+    }
+
     handleFile(file){
       if(!file) return;
       const reader = new FileReader();
       if(file.type === 'image/svg+xml' || file.name.endsWith('.svg')){
         reader.onload = e => {
-          // Parse SVG and import its content
+          // Parse SVG, clean it, then import its content
           const tmp = new DOMParser().parseFromString(e.target.result, 'image/svg+xml');
           const svg = tmp.documentElement;
+          if(!svg || svg.tagName.toLowerCase() !== 'svg' || tmp.querySelector('parsererror')){
+            toast(I.t('common.failed'), 'danger');
+            return;
+          }
+          this.sanitizeSvgTree(svg);
           // Import children
           Array.from(svg.children).forEach(c => {
             if(c.tagName.toLowerCase() === 'defs'){
-              this.getOrCreateDefs().innerHTML += c.innerHTML;
+              const defs = this.getOrCreateDefs();
+              Array.from(c.children).forEach(d => {
+                const importedDef = document.importNode(d, true);
+                defs.appendChild(importedDef);
+              });
             }else{
               const imported = document.importNode(c, true);
               if(!imported.id) imported.id = 'el-' + (this._idCounter++);

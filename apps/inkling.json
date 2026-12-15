@@ -12,6 +12,7 @@
     "shared/**/*",
     "favicons/**/*",
     "electron/main-inkling.js",
+    "electron/security.js",
     "electron/preload.js"
   ],
   "publish": null,
